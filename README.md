@@ -6,18 +6,12 @@
 
 **Grow polished documentation from Markdown.**
 
-Turn Markdown files into a polished documentation website with search, themes,
-mobile navigation and optional release history.
-
-DocSprout is a small, offline-friendly Markdown documentation-site builder for
-code projects. It originated in the Free Pascal ecosystem and remains
-Pascal-friendly, but it does not require Pascal source code.
+Turn a project's README and Markdown guides into a searchable website. Readers
+can browse it offline, choose a theme and switch between published releases.
 
 ## 🚀 Make your first site in about 10 minutes
 
-You need supported Python 3.10–3.14 and internet for installation; no Git or
-GitHub account is needed for this first preview. Python 3.15 is not supported
-yet; it is only checked early to catch future incompatibilities.
+You need Python 3.10–3.14 and internet access for installation.
 
 Open a terminal in your project's top-level folder—the folder that normally
 contains files such as `README.md`, `src/` or `.git/`—and run:
@@ -28,10 +22,18 @@ docsprout init
 docsprout serve
 ```
 
-`init` inspects the project without changing existing Markdown. It detects a
-root `README.md`, Markdown below `docs/`, Git/GitHub metadata and common
-ancillary files. It creates only the missing DocSprout configuration around
-those documents:
+Open the [local preview at 127.0.0.1:8000](http://127.0.0.1:8000/). Look
+for your project name above the navigation. Edit a sentence in your README or
+a published page under `docs/`, save it, then reload the browser after the
+terminal reports a rebuild. Press `Ctrl+C` to stop the server.
+
+You can stop here, or add your first page in the same project.
+
+### The mental model from here on
+
+Commands perform actions. Configuration describes intent. There are no
+DocSprout commands for editing pages, sections or themes. Edit your Markdown
+for content and use the two configuration files for the rest.
 
 ```text
 docs/
@@ -40,42 +42,10 @@ docs/
 └── index.md         # only for a project with no existing documentation
 ```
 
-Visit <http://127.0.0.1:8000> in a browser. You should see your existing
-README and `docs/` pages with navigation, search and theme controls. The preview
-watches `README.md` and `docs/`: after a saved change it rebuilds automatically,
-so reload the browser without restarting the command. Press `Ctrl+C` in the
-terminal to stop the preview server.
-
-That is a complete local documentation site. You can stop here and return when
-you are ready to add pages or publish it. `README.md` and `docs/**/*.md`
-(apart from `docs/layout.md`) are the only automatic candidates. `CHANGELOG.md`, `CONTRIBUTING.md`,
-`SECURITY.md` and `CODE_OF_CONDUCT.md` are reported for deliberate inclusion,
-never published by surprise. Once a navigation layout exists it is entirely
-yours: add, remove, rename and reorder pages without DocSprout changing it.
-Newly generated layouts use `"unlisted": "exclude"`, so only listed pages are
-published; existing layouts retain their strict validation unless you
-[opt in](docs/configuration.md#pages-home-page-and-navigation).
-The repository README and `docs/README.md` can both be published; the layout
-keeps their sources and generated pages distinct.
-
-### The mental model from here on
-
-Commands perform actions. Configuration describes intent. There are no
-DocSprout commands for editing pages, sections or themes:
-
-- **Markdown** (`README.md`, `docs/*.md`) is your content.
-- **`docs/layout.json` or `docs/layout.md`** decides what is published: sections,
-  titles, order, the home page and the unlisted policy. `init` creates JSON;
-  you can [switch to a Markdown outline](docs/configuration.md#authoring-navigation-in-layoutmd).
-- **`docs/docsprout.json`** decides how it looks: name, colours, visual theme,
-  logo, footer, banner and homepage presentation.
-
-`docsprout init` explains exactly this when it finishes. `docsprout serve`
-watches `README.md` and everything under `docs/`, including either layout and
-`docsprout.json`, so you edit, save and reload.
-
-For a slower walkthrough with explanations and expected results, follow
-[Your first DocSprout site](docs/beginners-guide.md).
+`init` preserves existing Markdown. It lists the root README and guides under
+`docs/` in a new navigation layout. After that, you choose what to publish by
+editing the layout. The beginner guide walks through adding a **Quick start**
+page and finding it in the preview. [Your first DocSprout site](docs/beginners-guide.md)
 
 ## 🌐 Publish with GitHub Pages in one command
 

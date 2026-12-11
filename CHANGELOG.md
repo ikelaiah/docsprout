@@ -17,6 +17,15 @@
 
 ### Fixed
 
+- Markdown tables preserve pipes inside inline code and math, and keep empty
+  cells at the edges of a row.
+- Markdown syntax errors identify the source file and opening line. Link
+  errors for missing pages, assets and headings in the repository README
+  point to the root file.
+- The CLI reports filesystem permission errors with the operating system's
+  message and a failing exit code.
+- The reading progress bar and compact header update together on the next
+  animation frame during scrolling and resizing.
 - Header menus no longer leave an empty column on desktop when the Style or
   Version menu is hidden.
 

@@ -15,6 +15,42 @@ from docsprout.errors import DocSproutError
 
 
 class CliTests(unittest.TestCase):
+    def test_check_and_audit_locate_the_opening_line_of_invalid_markdown(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            with redirect_stdout(io.StringIO()):
+                self.assertEqual(0, main(["init", "--root", str(root)]))
+            for invalid, reason in (
+                ("- Try this\n  ```bash\n  echo hello", "unclosed fenced code block"),
+                ("Formula\n$$\nx", "unclosed display math block"),
+                ("\n> [!TYPO] Hello", "unsupported admonition"),
+            ):
+                (root / "docs" / "index.md").write_text("# Guide\n\n" + invalid, encoding="utf-8")
+                for command, status in (("check", 1), ("audit", 2)):
+                    with self.subTest(command=command, reason=reason):
+                        output = io.StringIO()
+                        with redirect_stdout(output):
+                            self.assertEqual(status, main([command, "--root", str(root)]))
+                        self.assertIn("docs/index.md:4:", output.getvalue())
+                        self.assertIn(reason, output.getvalue())
+
+    def test_check_reports_the_root_readme_for_its_broken_link(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            (root / "README.md").write_text("# Home\n\n[Guide](docs/missing.md)", encoding="utf-8")
+            output = io.StringIO()
+            with redirect_stdout(output):
+                self.assertEqual(0, main(["init", "--root", str(root)]))
+                self.assertEqual(1, main(["check", "--root", str(root)]))
+            self.assertIn("docsprout: README.md: linked Markdown page", output.getvalue())
+
+    def test_build_reports_a_locked_output_directory(self) -> None:
+        error = PermissionError(13, "Permission denied", "build/docs-site")
+        with patch("docsprout.cli.build_site", side_effect=error), redirect_stdout(io.StringIO()) as output:
+            self.assertEqual(1, main(["build", "--release", "preview"]))
+        self.assertIn("Permission denied", output.getvalue())
+        self.assertIn("build/docs-site", output.getvalue())
+
     def _git(self, root: Path, *arguments: str) -> None:
         subprocess.run(["git", *arguments], cwd=root, check=True, capture_output=True, text=True)
 

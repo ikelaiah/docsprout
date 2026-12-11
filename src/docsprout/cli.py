@@ -531,7 +531,7 @@ def main(argv: list[str] | None = None, *, prog: str = "docsprout") -> int:
             messages = _doctor(root)
             print("\n".join(messages))
             return 1 if any(message.startswith("ERROR:") for message in messages) else 0
-    except DocSproutError as error:
+    except (DocSproutError, PermissionError) as error:
         print(f"{prog}: {error}")
         return 2 if args.command == "audit" else 1
     return 0

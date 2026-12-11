@@ -83,7 +83,7 @@ docsprout serve
 ```
 
 `check` validates the configuration and links without writing a site; `serve`
-builds a local-only preview at <http://127.0.0.1:8000> and watches the files
+builds a [local preview](http://127.0.0.1:8000/) and watches the files
 you edit. Keep it running while you work and reload the browser after a save.
 
 ## 3. Shape the site around what you already have

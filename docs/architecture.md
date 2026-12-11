@@ -6,13 +6,17 @@ identity; the installed package supplies the renderer, CSS and browser code.
 
 ## Follow one build
 
-![Project files enter DocSprout for validation and rendering; a successful build replaces the static site.](assets/build-pipeline.svg)
+![A listed quick-start.md becomes quick-start.html. The build checks its links before replacing the output folder.](assets/build-pipeline.svg)
 
 [Open the build diagram at full size](assets/build-pipeline.svg).
 
-The three stages are **project-owned inputs**, **DocSprout's build**, and
-**a complete static site**. The image is a local SVG; the steps below provide
-the same information in text and name the modules to explore.
+Suppose `docs/index.md` is your home page and your layout also lists
+`docs/quick-start.md`. Run `docsprout build`. The guide becomes
+`build/docs-site/quick-start.html` and its text becomes searchable through
+`search-index.json`. If a link in the guide is broken, the build reports the
+error and leaves the previous output in place.
+
+To follow that guide through the code, start at the command line.
 
 1. `cli.py` chooses a command and project root. `check` calls the same builder
    as `build`, but writes into a temporary directory.

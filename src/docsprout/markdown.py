@@ -53,6 +53,18 @@ def mask_protected_spans(line: str) -> str:
     return PROTECTED_SPAN.sub(lambda match: re.sub(r"[^\n]", " ", match.group(0)), line)
 
 
+def _table_cells(line: str) -> list[str]:
+    """Split at visible pipes, keeping the original code and TeX in each cell."""
+    row = line.strip().removeprefix("|").removesuffix("|")
+    cells: list[str] = []
+    start = 0
+    for separator in re.finditer(r"\|", mask_protected_spans(row)):
+        cells.append(row[start:separator.start()].strip())
+        start = separator.end()
+    cells.append(row[start:].strip())
+    return cells
+
+
 @dataclass(frozen=True)
 class RenderedMarkdown:
     html: str
@@ -193,7 +205,7 @@ def _inline(value: str, resolve: LinkResolver) -> str:
     return restore_html(_emphasis(escaped))
 
 
-def render_markdown(source: str, resolve_link: LinkResolver) -> RenderedMarkdown:
+def render_markdown(source: str, resolve_link: LinkResolver, *, source_name: str = "Markdown") -> RenderedMarkdown:
     lines = source.splitlines()
     output: list[str] = []
     plain: list[str] = []
@@ -217,7 +229,7 @@ def render_markdown(source: str, resolve_link: LinkResolver) -> RenderedMarkdown
             code.append(line[min(indent, len(line) - len(line.lstrip(" "))):])
             current += 1
         if current == len(lines):
-            raise DocSproutError("Markdown: unclosed fenced code block")
+            raise DocSproutError(f"{source_name}:{start + 1}: unclosed fenced code block")
         code_lines.update(range(start, current + 1))
         plain.extend(code)
         return _code_block(code, language), current + 1
@@ -311,13 +323,14 @@ def render_markdown(source: str, resolve_link: LinkResolver) -> RenderedMarkdown
             continue
         elif line.strip() == "$$":
             flush_paragraph()
+            opening_line = index + 1
             index += 1
             tex: list[str] = []
             while index < len(lines) and lines[index].strip() != "$$":
                 tex.append(lines[index])
                 index += 1
             if index == len(lines):
-                raise DocSproutError("Markdown: unclosed display math block")
+                raise DocSproutError(f"{source_name}:{opening_line}: unclosed display math block")
             value = "\n".join(tex)
             output.append(f'<div class="math-display" data-tex="{html.escape(value, quote=True)}"></div>')
             plain.extend(tex)
@@ -339,7 +352,7 @@ def render_markdown(source: str, resolve_link: LinkResolver) -> RenderedMarkdown
             kind, text = line[4:].split("]", 1)
             kind = kind.strip().lower()
             if kind not in {"note", "tip", "important", "warning"}:
-                raise DocSproutError(f"Markdown: unsupported admonition {kind!r}")
+                raise DocSproutError(f"{source_name}:{index + 1}: unsupported admonition {kind!r}")
             message = [text.strip()]
             index += 1
             while index < len(lines) and lines[index].startswith(">"):
@@ -398,11 +411,11 @@ def render_markdown(source: str, resolve_link: LinkResolver) -> RenderedMarkdown
             continue
         elif "|" in line and index + 1 < len(lines) and TABLE_SEPARATOR.match(lines[index + 1]):
             flush_paragraph()
-            headers = [cell.strip() for cell in line.strip().strip("|").split("|")]
+            headers = _table_cells(line)
             index += 2
             rows: list[list[str]] = []
             while index < len(lines) and "|" in lines[index] and lines[index].strip():
-                rows.append([cell.strip() for cell in lines[index].strip().strip("|").split("|")])
+                rows.append(_table_cells(lines[index]))
                 index += 1
             header_html = "".join(f"<th>{_inline(cell, resolve_link)}</th>" for cell in headers)
             body_html = "".join("<tr>" + "".join(f"<td>{_inline(cell, resolve_link)}</td>" for cell in row) + "</tr>" for row in rows)

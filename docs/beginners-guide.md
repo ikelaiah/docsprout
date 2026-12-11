@@ -1,11 +1,8 @@
 # Your first DocSprout site
 
-This guide starts from an ordinary code project and ends with a documentation
-site running on your computer. The example name is Pascal-flavoured, but the
-steps work for any project that uses Markdown.
-
-Allow about 10 minutes. You can stop after the preview works; publishing is a
-separate task for another day.
+In about 10 minutes you'll turn a project folder into a site you can read on
+your computer. Steps 1–3 get the preview running. Continue with step 4 to edit
+the home page and see a new guide appear in the navigation.
 
 ## Before you begin
 
@@ -56,8 +53,8 @@ creates only missing DocSprout configuration:
 ```text
 docs/
 ├── docsprout.json   # project name and colours
-├── layout.json   # pages and navigation order
-└── index.md      # only when there was no README or docs page
+├── layout.json      # pages and navigation order
+└── index.md         # only when there was no README or docs page
 ```
 
 By default, DocSprout publishes only `README.md` and `docs/**/*.md`. It tells you
@@ -75,15 +72,13 @@ Run:
 docsprout serve
 ```
 
-Open <http://127.0.0.1:8000>. The command validates and builds first, then
-starts a local-only preview server. It watches `README.md` and `docs/`, rebuilding
-after a saved change; reload the browser to see the new page without restarting
-the command. Press `Ctrl+C` to stop it. Use
-`docsprout serve --port 8000` or `docsprout serve --host 127.0.0.1` when you
-need a specific local address.
+When the terminal prints `Serving documentation at`, open the
+[local preview](http://127.0.0.1:8000/). Your project name appears in the
+header. On a phone, tap **Browse documentation** to see the pages.
 
-> [!IMPORTANT] You have finished the beginner path. The site works locally.
-> You do not need release tags or GitHub Pages until you choose to publish.
+You can stop here with `Ctrl+C`. To try the edits below, leave the preview
+running. After you save a file, wait for `Rebuilt documentation preview.` in
+the terminal, then reload the browser.
 
 ## 4. Make the site yours
 
@@ -231,7 +226,7 @@ examples.
 
 ## 7. Check and audit
 
-Run:
+Open a second terminal in the same project folder and run:
 
 ```bash
 docsprout check
@@ -244,8 +239,9 @@ message names the file and the next correction. Use
 `docsprout audit --strict` when warnings should also fail a CI job, and
 `docsprout doctor` for a setup summary.
 
-Run `docsprout serve` again and reload the browser. **Quick start** should now
-appear in the navigation.
+Reload the preview and open **Quick start** from the navigation. You should
+see the example command and its expected output. Press `Ctrl+C` in the first
+terminal when you're finished.
 
 ## Where to go next
 

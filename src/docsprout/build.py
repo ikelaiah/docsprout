@@ -398,7 +398,6 @@ def _build_site(
     """Render into an unpublished staging directory."""
     root, output = root.resolve(), output.resolve()
     config = load_config(root, require_listed_documents=require_listed_documents)
-    docs = root / "docs"
     home_identity = _home_identity(config)
     routes = {_identity(item): _route(item, home_identity, config.pages) for item in config.pages}
     detect_route_collisions(config.pages, home_identity)
@@ -425,13 +424,18 @@ def _build_site(
         shutil.copyfile(root / config.custom_css, output / custom_css_route)
     source_documents = {page_source_reference(page): _identity(page) for page in config.pages}
     content_assets: dict[str, str] = {}
-    anchors = {
-        _identity(page): {identifier for _level, _text, identifier in render_markdown(page_source_path(root, page).read_text(encoding="utf-8"), lambda target: target).headings}
-        for page in config.pages
-    }
-    entries: list[dict[str, str]] = []
+    # Resolve cross-page fragments against the same source text we render.
+    sources = {}
+    anchors = {}
     for page in config.pages:
         source = page_source_path(root, page).read_text(encoding="utf-8")
+        sources[page] = source
+        rendered = render_markdown(source, lambda target: target, source_name=page_source_reference(page))
+        anchors[_identity(page)] = {identifier for _, _, identifier in rendered.headings}
+
+    entries: list[dict[str, str]] = []
+    for page, source in sources.items():
+        current_source = page_source_reference(page)
         page_identity = _identity(page)
         current_route = routes[page_identity]
         def resolve(target: str) -> str:
@@ -441,10 +445,9 @@ def _build_site(
                 return target
             if target.startswith("#"):
                 if target[1:] not in anchors[page_identity]:
-                    raise DocSproutError(f"{docs / page.path}: heading fragment {target} does not exist in {page.path}")
+                    raise DocSproutError(f"{current_source}: heading fragment {target} does not exist in {current_source}")
                 return target
             document, marker, fragment = target.partition("#")
-            current_source = page_source_reference(page)
             requested_source = posixpath.normpath(posixpath.join(posixpath.dirname(current_source), document)) if document else current_source
             if requested_source == ".." or requested_source.startswith("../"):
                 raise DocSproutError(f"Markdown: unsafe local link {target!r}")
@@ -456,15 +459,15 @@ def _build_site(
                 if requested_source.lower().endswith(".md"):
                     if source_asset.is_file():
                         raise DocSproutError(
-                            f"{docs / page.path}: link to unpublished Markdown {document!r}; add it to the navigation layout"
+                            f"{current_source}: link to unpublished Markdown {document!r}; add it to the navigation layout"
                         )
-                    raise DocSproutError(f"{docs / page.path}: linked Markdown page {document!r} does not exist")
+                    raise DocSproutError(f"{current_source}: linked Markdown page {document!r} does not exist")
                 try:
                     resolved_asset = source_asset.resolve()
                 except OSError as error:
-                    raise DocSproutError(f"{docs / page.path}: linked asset {document!r} cannot be resolved") from error
+                    raise DocSproutError(f"{current_source}: linked asset {document!r} cannot be resolved") from error
                 if not resolved_asset.is_relative_to(root) or not resolved_asset.is_file():
-                    raise DocSproutError(f"{docs / page.path}: linked asset {document!r} does not exist")
+                    raise DocSproutError(f"{current_source}: linked asset {document!r} does not exist")
                 asset_route = content_assets.get(requested_source)
                 if asset_route is None:
                     asset_route = f"assets/content/{requested_source.removeprefix('docs/')}"
@@ -475,11 +478,11 @@ def _build_site(
                 return _relative(current_route, asset_route) + (marker + fragment if marker else "")
             if marker and fragment not in anchors[requested_identity]:
                 raise DocSproutError(
-                    f"{docs / page.path}: heading fragment #{fragment} does not exist in {requested_identity[1]}"
+                    f"{current_source}: heading fragment #{fragment} does not exist in {requested_source}"
                 )
             url = _relative(current_route, routes[requested_identity])
             return url + (marker + fragment if marker else "")
-        rendered = render_markdown(source, resolve)
+        rendered = render_markdown(source, resolve, source_name=current_source)
         path = output / current_route
         path.parent.mkdir(parents=True, exist_ok=True)
         page_banner = banner if page_identity == home_identity and config.homepage.show_banner else None

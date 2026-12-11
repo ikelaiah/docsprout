@@ -59,8 +59,9 @@ def _load_pages(root: Path) -> tuple[tuple[_AuditPage, ...], int, SiteConfig]:
     pages: list[_AuditPage] = []
     for page in config.pages:
         source = page_source_path(root, page).read_text(encoding="utf-8")
-        rendered = render_markdown(source, lambda target: target)
-        pages.append(_AuditPage(page.path, page_source_reference(page), rendered.headings, source, rendered.code_lines))
+        reference = page_source_reference(page)
+        rendered = render_markdown(source, lambda target: target, source_name=reference)
+        pages.append(_AuditPage(page.path, reference, rendered.headings, source, rendered.code_lines))
     return tuple(pages), len(config.excluded_documents), config
 
 

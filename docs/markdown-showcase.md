@@ -15,9 +15,10 @@ leaves alone is listed under
 
 ## Headings and the page outline
 
-A page begins with one `#` heading. It becomes the page title in navigation
-and search, so a page never needs a second one. This page's title is *How
-DocSprout renders Markdown*. Section headings start at `##`:
+A page begins with one `#` heading. DocSprout uses it as the search result
+title. The navigation label comes from the layout, so a long title like *How
+DocSprout renders Markdown* can appear as *Markdown showcase* in the sidebar.
+Use `##` for each section.
 
 ```markdown
 # Page title
@@ -27,10 +28,9 @@ DocSprout renders Markdown*. Section headings start at `##`:
 ### A subsection
 ```
 
-Levels three to six below are real headings. They appear in the page outline,
-each one gets a linkable address, and the build checks that levels never skip
-upward. Keep heading text to plain words: markup written inside a heading
-lands in the outline and in the address.
+Levels three to six below are real headings. Each has a link in the page
+outline. `docsprout audit` warns if you skip a level, such as going straight
+from `##` to `####`. Plain words make the outline easy to scan.
 
 ### Example heading level three
 
@@ -164,19 +164,19 @@ A code block indented under an item belongs to that step, with or without a
 blank line before it:
 
 ~~~markdown
-1. Install DocSprout:
+1. Check the pages in your project.
 
    ```bash
-   python -m pip install docsprout
+   docsprout check
    ```
 
 2. Preview the site.
 ~~~
 
-1. Install DocSprout:
+1. Check the pages in your project.
 
    ```bash
-   python -m pip install docsprout
+   docsprout check
    ```
 
 2. Preview the site.
@@ -184,26 +184,24 @@ blank line before it:
 ## Tables
 
 ```markdown
-| Element | Family | Notes |
+| Example | Meaning | Result |
 | --- | --- | --- |
-| Heading | Block | `#` to `######` |
-| Bold | Inline | asterisks |
-| Table | Block | header, divider, rows |
+| `4 | 1` | Bitwise OR in Python | `5` |
+| `$P(A|B)$` | Conditional probability | $P(A|B)$ |
 ```
 
 Rendered:
 
-| Element | Family | Notes |
+| Example | Meaning | Result |
 | --- | --- | --- |
-| Heading | Block | `#` to `######` |
-| Bold | Inline | asterisks |
-| Table | Block | header, divider, rows |
+| `4 | 1` | Bitwise OR in Python | `5` |
+| `$P(A|B)$` | Conditional probability | $P(A|B)$ |
 
 The first row is the header, the divider needs three or more dashes, and each
 row needs a cell for every column. Column alignment markers such as `:---`
 are accepted but ignored; alignment is set by the theme. Wide tables scroll
-sideways instead of breaking the page, and inline formatting works inside
-cells.
+sideways on narrow screens. A pipe inside inline code or math belongs to the
+example, so both rows above have three cells.
 
 ## Blockquotes
 

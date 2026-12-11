@@ -189,10 +189,12 @@ async function checkIndexStates(browser, baseUrl) {
     await assert.doesNotReject(() => results.getByText('Loading search…').waitFor());
     await withTimeout(responsePaused, 'Search index request readiness');
     await search.press('Escape');
+    const pendingIndex = page.waitForResponse(new URL('search-index.json', baseUrl).href);
     releaseResponse();
-    await page.getByRole('link', {name: /Architecture/}).first().waitFor();
+    await (await pendingIndex).finished();
     assert.equal(await results.isVisible(), false, 'A late index response respects dismissal');
     await search.press('ArrowDown');
+    await results.getByRole('link').first().waitFor();
     assert.equal(await results.isVisible(), true, 'ArrowDown reopens loaded results');
     await page.unroute('**/search-index.json');
 
@@ -205,15 +207,20 @@ async function checkIndexStates(browser, baseUrl) {
     ];
     for (const testCase of cases) {
       await page.route('**/search-index.json', route => route.fulfill(testCase.response));
-      await page.goto(new URL('architecture.html', baseUrl).href, {waitUntil: 'domcontentloaded'});
+      const [indexResponse] = await Promise.all([
+        page.waitForResponse(new URL('search-index.json', baseUrl).href),
+        page.goto(new URL('architecture.html', baseUrl).href, {waitUntil: 'domcontentloaded'}),
+      ]);
+      assert.equal(indexResponse.status(), testCase.response.status, testCase.name);
       const indexSearch = page.getByRole('searchbox', {name: 'Search documentation, commands, and versions'});
       await indexSearch.fill('architecture');
       await page.locator('#search-results').getByText(testCase.expected, {exact: false}).first().waitFor();
       await page.unroute('**/search-index.json');
     }
     assert.deepEqual(javascriptErrors, [], 'Search fallback states do not cause JavaScript exceptions');
-    assert.equal(consoleErrors.length, 1, 'Only the deliberately failed index request reaches the console');
-    assert.match(consoleErrors[0], /503|Service Unavailable/);
+    // Firefox can deliver the 503 to fetch without logging a console error.
+    assert(consoleErrors.length <= 1, 'At most the deliberately failed request reaches the console');
+    for (const message of consoleErrors) assert.match(message, /503|Service Unavailable/);
     return 'delayed response, HTTP/JSON/entry failures, empty and legacy indexes passed';
   } finally {
     await context.close();
@@ -239,7 +246,7 @@ async function checkAccessibilityAndLayouts(browser, browserName, baseUrl, brows
     const version = page.getByRole('combobox', {name: 'Documentation version'});
     assert.equal(await style.count(), 1);
     assert.equal(await mode.count(), 1);
-    assert.equal(await version.count(), 1);
+    assert.equal(await version.count(), 0, 'Single-release builds omit the version picker');
     const inlineOutline = page.locator('.inline-toc');
     const inlineSummary = inlineOutline.locator(':scope > summary');
     await style.focus();
@@ -273,13 +280,24 @@ async function checkAccessibilityAndLayouts(browser, browserName, baseUrl, brows
     );
 
     const mobileNavigation = page.locator('.mobile-nav');
+    const display = page.getByRole('button', {name: 'Display', exact: true});
     for (const width of [320, 768, 1024, 1440]) {
       await page.setViewportSize({width, height: 1000});
       for (const theme of ['classic', 'paper', 'e-ink', 'glassmorphic']) {
         for (const mode of ['light', 'dark']) {
           await page.emulateMedia({colorScheme: mode});
+          if (width <= 768) {
+            assert.equal(await display.getAttribute('aria-expanded'), 'false');
+            await display.click();
+            assert.equal(await display.getAttribute('aria-expanded'), 'true');
+          }
           await page.locator('#visual-theme').selectOption(theme);
           await page.locator('#theme-select').selectOption(mode);
+          if (width <= 768) {
+            await page.locator('#theme-select').press('Escape');
+            assert.equal(await display.getAttribute('aria-expanded'), 'false');
+            assert(await display.evaluate(button => button === document.activeElement), 'Escape returns focus to Display');
+          }
           const diagram = page.locator('main img[src$="build-pipeline.svg"]');
           await diagram.scrollIntoViewIfNeeded();
           await page.waitForFunction(() => {
@@ -298,15 +316,15 @@ async function checkAccessibilityAndLayouts(browser, browserName, baseUrl, brows
           assert(await diagram.evaluate(image => image.complete && image.naturalWidth > 0), `${browserName}: diagram loads`);
           const measuredWidth = await diagram.evaluate(image => image.getBoundingClientRect().width);
           assert(measuredWidth <= width, `${browserName}/${width}: diagram fits the viewport`);
-      if (width <= 1024) {
-        assert.equal((await inlineSummary.textContent()).trim(), 'On this page', 'Inline outline has a visible name');
-        await inlineSummary.focus();
-        await page.keyboard.press('Enter');
-        assert.equal(await inlineOutline.evaluate(outline => outline.open), true, `${browserName}/${width}: keyboard opens the page outline`);
-        await page.keyboard.press('Enter');
-        assert.equal(await inlineOutline.evaluate(outline => outline.open), false, `${browserName}/${width}: keyboard closes the page outline`);
-      }
-      assert.equal(await inlineOutline.evaluate(outline => outline.open), false, 'Scrolling preserves closed outline');
+          if (width <= 1024) {
+            assert.equal((await inlineSummary.textContent()).trim(), 'On this page', 'Inline outline has a visible name');
+            await inlineSummary.focus();
+            await page.keyboard.press('Enter');
+            assert.equal(await inlineOutline.evaluate(outline => outline.open), true, `${browserName}/${width}: keyboard opens the page outline`);
+            await page.keyboard.press('Enter');
+            assert.equal(await inlineOutline.evaluate(outline => outline.open), false, `${browserName}/${width}: keyboard closes the page outline`);
+          }
+          assert.equal(await inlineOutline.evaluate(outline => outline.open), false, 'Scrolling preserves closed outline');
           results.push({browser: browserName, version: browserVersion, width, theme, mode, passed: true});
           if ([320, 1440].includes(width) && ['classic', 'paper'].includes(theme)) {
             const imageName = `${browserName}-${width}-${theme}-${mode}.png`;
