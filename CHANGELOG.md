@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+## 1.6.0
+
+Phone readers can find display controls beside search. Authors get clearer
+build errors and can use inline code and formulas with pipes in tables.
+The shorter beginner guide takes readers from a project folder to a working
+preview and a first edit.
+
 ### Changed
 
 - The **Style** menu is hidden unless `theme.style_picker` is `true`. Visitors

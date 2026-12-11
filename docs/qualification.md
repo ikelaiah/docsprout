@@ -1,12 +1,8 @@
-# Qualification evidence for DocSprout v1.5.0
+# Qualification evidence for DocSprout v1.6.0
 
-DocSprout v1.5.0 makes every visual style meet WCAG AA for callouts,
-placeholders and focus, keeps prose at a readable measure, and gives each
-style its own code treatment. It preserves JSON and Markdown layout compatibility and the
-v1.0.0 stable contract. The claims below are the contract that CI and the
-maintained fixtures exercise. Every row names how it is verified. "Supported"
-means the combination is run by automated qualification on every pull request
-and release, not merely believed to work.
+DocSprout v1.6.0 updates the mobile display controls, Markdown tables and build
+diagnostics. Every supported platform and Python version below runs through
+automated qualification on pull requests and releases.
 
 Evidence levels: **automated** rows run in CI with their test tooling installed;
 **manual** rows are explicit review steps; **unavailable** rows are not claimed
@@ -18,7 +14,7 @@ as completed when the required tooling is absent.
 | --- | --- | --- |
 | Which Python versions? | Python 3.10–3.14 | [Supported Python versions](#supported-python-versions) |
 | Which operating systems? | Linux, Windows and macOS | [Qualified operating systems](#qualified-operating-systems) |
-| What is checked automatically? | The unit suite, package artifacts, generated-site contracts and browser reader scenarios | [Package qualification](#package-qualification), [accessibility qualification](#accessibility-qualification) and [v1.5.0 additions](#v150-additions) |
+| What is checked automatically? | The unit suite, package artifacts, generated-site contracts and browser reader scenarios | [Package qualification](#package-qualification), [accessibility qualification](#accessibility-qualification) and [v1.6.0 additions](#v160-additions) |
 | What still needs a person? | Actual Safari, touch-device and screen-reader checks, plus visual inspection | [Manual browser/keyboard matrix](#manual-browserkeyboard-matrix) and [known limitations](#known-limitations) |
 
 ## Supported Python versions
@@ -297,6 +293,18 @@ site configuration; no schema, route or token value changes:
   and `_run_git` when Git is unavailable, plus manifest rejection of release
   names reserved for generated output (`versions.json`, `index.html`) and
   names that differ only by case on case-insensitive filesystems.
+
+## v1.6.0 additions
+
+- CLI tests cover source paths for broken README links, line numbers for
+  malformed Markdown and the exit code for filesystem permission failures.
+- Renderer tests cover pipes inside code and math and empty cells at the edges
+  of Markdown table rows.
+- Browser checks exercise the phone's **Display** menu and focus return. They
+  also confirm that the version selector is omitted on a single-release site.
+- The reader improvements were checked with Windows Narrator in Edge. The
+  screen reader announced search suggestions, the build diagram description
+  and the three cells of the bitwise OR example in order.
 
 ## v1.5.0 additions
 
