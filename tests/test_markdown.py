@@ -21,6 +21,22 @@ class _ImageCollector(HTMLParser):
 
 
 class MarkdownTests(unittest.TestCase):
+    def test_table_separators_preserve_code_math_and_empty_cells(self) -> None:
+        source = (
+            "| `A | B` | Formula | Result |\n"
+            "| --- | --- | --- |\n"
+            "| `left | right` | $P(A|B)$ ||\n"
+            "|| $|x|$ | `[Example](missing.md)` |"
+        )
+        rendered = render_markdown(source, self.fail)
+
+        self.assertIn('<th><code>A | B</code></th><th>Formula</th><th>Result</th>', rendered.html)
+        self.assertEqual(6, rendered.html.count('<td>'))
+        self.assertIn('<td><code>left | right</code></td>', rendered.html)
+        self.assertIn('data-tex="P(A|B)"', rendered.html)
+        self.assertIn('<td></td></tr><tr><td></td>', rendered.html)
+        self.assertIn('data-tex="|x|"', rendered.html)
+
     def test_typographic_punctuation_reaches_prose_but_not_code_math_or_link_targets(self) -> None:
         rendered = render_markdown(
             "Quotes \"like this\" and an apostrophe don't stop a dash --- or an en dash -- "

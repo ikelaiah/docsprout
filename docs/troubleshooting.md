@@ -97,6 +97,13 @@ writes the `.docsprout-site` ownership marker and also recognises the
 pre-rebrand `.dockit-fp-site` marker, so older generated directories rebuild
 safely.
 
+### `Permission denied` or `Access is denied` when rebuilding
+
+Check which folder the message names. If it is the output folder, close any
+program holding files there and check that your account can rename the folder.
+To build a preview while the folder is in use, choose a fresh destination
+with `docsprout build --output build/preview`.
+
 ### `Generated route collision: ...`
 
 Two listed documents would overwrite the same published route, for example
@@ -128,7 +135,7 @@ If you opened an HTML file directly from disk, serve the built site locally:
 python -m http.server 8000 --bind 127.0.0.1 --directory build/docs-site
 ```
 
-Visit <http://127.0.0.1:8000>. This uses only your computer and does not need
+Open the [local site](http://127.0.0.1:8000/). This uses only your computer and does not need
 internet access. Stop the server with `Ctrl+C`.
 
 “Loading search…” means the index is still loading; “No pages match” means
@@ -139,8 +146,10 @@ results without losing your query, then ArrowDown to reopen them.
 
 ### `Markdown: unclosed fenced code block` or `unclosed display math block`
 
-A fenced block opened with ``` or `$$` is never closed. Add the closing fence
-or `$$` at the end of the block.
+For example, `docs/guide.md:12: unclosed fenced code block` points to the
+opening fence on line 12. Find the last line of the example and add a line
+with the same three backticks or tildes. For display math, close with `$$`
+on its own line. Save the file and run `docsprout check` again.
 
 ### `Markdown: unsupported admonition '...'`
 

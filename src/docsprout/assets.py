@@ -522,16 +522,25 @@ SITE_JS = r'''
   });
 
   const progress=document.querySelector('.reading-progress span'),header=document.querySelector('.site-header'),article=document.querySelector('main.prose');
+  const pageNavigation=article?.querySelector('.page-navigation');
+  let progressFrame;
   function updateProgress(){
-    if(!progress||!article)return;
+    progressFrame=undefined;
     header.classList.toggle('is-compact',window.scrollY>120);
     const top=header.getBoundingClientRect().bottom,bounds=article.getBoundingClientRect();
-    const bottom=article.querySelector('.page-navigation')?.getBoundingClientRect().top??bounds.bottom;
+    const bottom=pageNavigation?.getBoundingClientRect().top??bounds.bottom;
     const range=bottom-bounds.top-(window.innerHeight-top);
     const amount=range>0?Math.min(1,Math.max(0,(top-bounds.top)/range)):1;
     progress.style.transform=`scaleX(${amount})`;
   }
-  if(progress){window.addEventListener('scroll',updateProgress,{passive:true});window.addEventListener('resize',updateProgress);updateProgress()}
+  function scheduleProgress(){
+    if(progressFrame===undefined)progressFrame=requestAnimationFrame(updateProgress);
+  }
+  if(progress&&header&&article){
+    window.addEventListener('scroll',scheduleProgress,{passive:true});
+    window.addEventListener('resize',scheduleProgress);
+    updateProgress();
+  }
 
   const tocLinks=[...document.querySelectorAll('.toc a[href^="#"],.inline-toc a[href^="#"]')];
   if(tocLinks.length&&'IntersectionObserver'in globalThis){
