@@ -23,7 +23,7 @@ that normally contains `README.md` or `src/`.
 Open a terminal in your project folder and run:
 
 ```bash
-python -m pip install "https://github.com/ikelaiah/docsprout/archive/refs/tags/v1.6.0.zip"
+python -m pip install "https://github.com/ikelaiah/docsprout/archive/refs/tags/v1.7.0.zip"
 ```
 
 Then check that the command is available:
@@ -77,8 +77,8 @@ When the terminal prints `Serving documentation at`, open the
 header. On a phone, tap **Browse documentation** to see the pages.
 
 You can stop here with `Ctrl+C`. To try the edits below, leave the preview
-running. After you save a file, wait for `Rebuilt documentation preview.` in
-the terminal, then reload the browser.
+running. Save a change and the [preview updates automatically](building.md#preview-while-you-write).
+If you see an error, fix the source file and save again.
 
 ## 4. Make the site yours
 
@@ -186,8 +186,8 @@ edit, not a command. For a shorter navigation outline as your site grows, see
 | Remove a page from the site | Remove its page object from `layout.json` |
 
 The displayed title is independent of the filename, and the written order of
-the objects is the navigation order. You finish every edit by saving and
-reloading the preview.
+the objects is the navigation order. Save your changes and check the navigation
+in the preview.
 
 For a fuller explanation of `home`, navigation and legacy layouts, see
 [Configuration](configuration.md).
@@ -239,7 +239,7 @@ message names the file and the next correction. Use
 `docsprout audit --strict` when warnings should also fail a CI job, and
 `docsprout doctor` for a setup summary.
 
-Reload the preview and open **Quick start** from the navigation. You should
+Open **Quick start** from the navigation in the preview. You should
 see the example command and its expected output. Press `Ctrl+C` in the first
 terminal when you're finished.
 
@@ -251,7 +251,7 @@ terminal when you're finished.
   in [How DocSprout renders Markdown](markdown-showcase.md).
 - Learn the three configuration files in [Configuration](configuration.md).
 - Copy a small working project from the
-  [minimal example](https://github.com/ikelaiah/docsprout/tree/v1.6.0/examples/minimal).
+  [minimal example](https://github.com/ikelaiah/docsprout/tree/v1.7.0/examples/minimal).
 - When you truly want a public site, choose the simpler or historical path in
   [GitHub Pages](github-pages.md).
 - Look up unfamiliar words in the [glossary](glossary.md).

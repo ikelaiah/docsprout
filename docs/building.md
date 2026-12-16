@@ -4,6 +4,27 @@
 `docsprout build` when you want the static files: a folder you can archive,
 upload to any static host, or inspect without the preview server.
 
+## Preview while you write
+
+Run `docsprout serve` and open the [local preview](http://127.0.0.1:8000/).
+Leave the terminal running while you edit. DocSprout watches `README.md`,
+`docs/`, and the configured logo, banner and custom stylesheet even when
+those assets live elsewhere in the repository.
+
+Save a sentence and watch it change in the browser. The preview uses
+the nearest heading to keep your place when you
+edit earlier sections. If that heading disappears, it uses the previous
+scroll position.
+
+Try linking to a missing page with `[Setup](missing.md)`. The last good page
+stays on screen. A notice names the source file and the broken link. You can
+dismiss it while you work. Fix the link and save again to see the corrected
+page. The notice clears automatically.
+
+With JavaScript disabled, check the terminal for errors and reload
+the browser after a successful rebuild. Press `Ctrl+C` to stop the server.
+Only pages served by `docsprout serve` include the live preview script.
+
 ## Build once
 
 ```bash
@@ -25,9 +46,6 @@ stops a rebuild, the previous site stays available. A first build that fails
 does not leave a partial site. This also keeps a working `serve` preview
 readable while you fix the source.
 
-The preview watches `README.md`, `docs/`, and the configured logo, banner and
-custom stylesheet even when those assets live elsewhere in the repository.
-
 | Option | Effect |
 | --- | --- |
 | `--output <folder>` | Write somewhere else, such as `dist/site`. DocSprout marks generated folders with `.docsprout-site` and refuses to replace a folder it does not own. |
@@ -38,7 +56,7 @@ custom stylesheet even when those assets live elsewhere in the repository.
 ## Ship a ZIP
 
 ```bash
-docsprout build --release 1.6.0 --offline-archive dist/docsprout-docs-1.6.0.zip
+docsprout build --release 1.7.0 --offline-archive dist/docsprout-docs-1.7.0.zip
 ```
 
 The release label used for an offline archive must start with a letter or

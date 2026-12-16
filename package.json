@@ -3,6 +3,7 @@
   "private": true,
   "description": "Optional cross-browser reader checks for DocSprout",
   "scripts": {
+    "theme-previews": "node scripts/theme-previews.mjs",
     "test:browser": "node tests/browser_reader.mjs"
   },
   "devDependencies": {

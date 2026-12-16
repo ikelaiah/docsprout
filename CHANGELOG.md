@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+## 1.7.0
+
+### Added
+
+- `docsprout serve` refreshes the browser after a successful save and keeps
+  your section in view. If a rebuild fails, the preview shows the error
+  alongside the last working page and clears it when you fix the problem.
+- The [theme guide](docs/themes.md) compares the same short guide in Classic,
+  Paper, E-ink and Glassmorphic. Switching Mode updates all four previews.
+
+### Fixed
+
+- Code blocks fit within narrow print margins.
+
 ## 1.6.0
 
 Phone readers can find display controls beside search. Authors get clearer

@@ -8,7 +8,8 @@
   },
   "theme": {
     "preset": "purple",
-    "style_picker": true
+    "style_picker": true,
+    "custom_css": "docs/assets/theme-previews.css"
   },
   "banner": {
     "path": "docs/assets/docsprout-mountain-banner.jpg",

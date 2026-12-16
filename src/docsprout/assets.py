@@ -342,8 +342,9 @@ summary{cursor:pointer}
 @media(max-width:420px){
   .brand{font-size:.9rem}
   .topbar select,button{font-size:.78rem}
-  .prose pre{margin-inline:-.25rem;padding-inline:1rem}
+  .prose pre{padding-inline:1rem}
 }
+@media screen and (max-width:420px){.prose pre{margin-inline:-.25rem}}
 @media(hover:none){.search-control kbd{display:none}.topbar .search-control input{padding-right:.75rem}}
 /* Pre-color-mix fallback: solid surfaces where mixing is unsupported; decoration simply drops. */
 @supports not (color:color-mix(in srgb,red 50%,blue)){

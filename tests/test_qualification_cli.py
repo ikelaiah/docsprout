@@ -135,8 +135,20 @@ class RealCliWorkflowQualificationTests(unittest.TestCase):
                 page = self._read_with_retries(port)
                 self.assertIn("Welcome to the documentation.", page)
                 self.assertIn("assets/katex/katex.min.css", page)
+                with urllib.request.urlopen(f"http://127.0.0.1:{port}/.docsprout-preview", timeout=3) as response:
+                    status = json.load(response)
+                self.assertIsNone(status["error"])
+                self.assertIn(f'data-preview-revision="{status["revision"]}"', page)
+                static_page = (root / "build/docs-site/index.html").read_text(encoding="utf-8")
+                self.assertNotIn("data-preview-revision", static_page)
+                self.assertNotIn("/.docsprout-preview", static_page)
+                request = urllib.request.Request(f"http://127.0.0.1:{port}/index.html?test", method="HEAD")
+                with urllib.request.urlopen(request, timeout=3) as response:
+                    self.assertEqual(len(page.encode()), int(response.headers["Content-Length"]))
+                    self.assertEqual(b"", response.read())
                 css = self._read_with_retries(port, "/assets/site.css")
                 self.assertIn("--dk-accent", css)
+                self.assertEqual((root / "build/docs-site/assets/site.css").read_bytes(), css.encode())
             finally:
                 server.terminate()
                 server.wait(timeout=15)

@@ -1,16 +1,16 @@
 // End-to-end reader checks. Run with `npm run test:browser` after installing
 // Playwright's Chromium, Firefox and WebKit browsers (see CONTRIBUTING.md).
 import assert from 'node:assert/strict';
-import {spawnSync} from 'node:child_process';
+import {spawn, spawnSync} from 'node:child_process';
+import {once} from 'node:events';
 import {createReadStream} from 'node:fs';
-import {mkdir, realpath, stat, writeFile} from 'node:fs/promises';
+import {mkdir, mkdtemp, realpath, rm, stat, writeFile} from 'node:fs/promises';
 import {createServer} from 'node:http';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {chromium, firefox, webkit} from 'playwright';
 
 const repository = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const siteDirectory = path.join(repository, 'build', 'reader-site');
 const artifactsDirectory = path.join(repository, 'build', 'reader-artifacts');
 const mountPath = '/preview/';
 const browsers = {chromium, firefox, webkit};
@@ -27,15 +27,19 @@ const mimeTypes = new Map([
   ['.svg', 'image/svg+xml'],
 ]);
 
-async function buildSite() {
+function pythonEnvironment() {
   const pythonPath = path.join(repository, 'src');
   const environment = {...process.env};
   environment.PYTHONPATH = environment.PYTHONPATH
     ? `${pythonPath}${path.delimiter}${environment.PYTHONPATH}`
     : pythonPath;
+  return environment;
+}
+
+async function buildSite() {
   const result = spawnSync(process.env.PYTHON || 'python', [
     '-m', 'docsprout', 'build', '--output', siteDirectory, '--release', 'browser-test',
-  ], {cwd: repository, env: environment, encoding: 'utf8', timeout: 120_000});
+  ], {cwd: repository, env: pythonEnvironment(), encoding: 'utf8', timeout: 120_000});
   const output = [result.stdout, result.stderr].filter(Boolean).join('\n');
   await writeFile(path.join(artifactsDirectory, 'build.log'), `${output}\n`, 'utf8');
   if (result.error) throw new Error(`Site build failed: ${result.error.message}\n${output}`);
@@ -355,11 +359,139 @@ async function checkAccessibilityAndLayouts(browser, browserName, baseUrl, brows
   }
 }
 
+async function checkThemeGuide(browser, browserName, baseUrl) {
+  const page = await browser.newPage({viewport: {width: 1440, height: 1900}, colorScheme: 'dark'});
+  const gallery = page.locator('main ul:has(a[href*="/theme-previews/"])');
+  const previews = page.locator('main a[href*="/theme-previews/"]:visible');
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  try {
+    await page.goto(new URL('themes.html', baseUrl).href);
+    const styles = await page.locator('#visual-theme option').evaluateAll(options => options.map(option => option.value));
+    async function checkMode(mode) {
+      assert.equal(await previews.count(), styles.length);
+      for (const style of styles) {
+        const name = `${style}-${mode}.png`;
+        const link = previews.and(page.locator(`a[href$="/${name}"]`));
+        const image = link.locator('img');
+        assert.equal(await link.getAttribute('href'), await image.getAttribute('src'));
+        assert.ok(await image.evaluate(img => img.complete && img.naturalWidth > 0 && img.alt.length > 0), name);
+      }
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    }
+    await checkMode('dark');
+    await page.locator('#theme-select').selectOption('light');
+    await checkMode('light');
+    const first = await previews.first().boundingBox();
+    const second = await previews.nth(1).boundingBox();
+    assert.ok(second.x >= first.x + first.width, 'Desktop shows neighbouring styles side by side');
+    await gallery.screenshot({path: path.join(artifactsDirectory, `${browserName}-themes-light.png`)});
+    await page.emulateMedia({colorScheme: 'light'});
+    await page.locator('#theme-select').selectOption('dark');
+    await checkMode('dark');
+    await gallery.screenshot({path: path.join(artifactsDirectory, `${browserName}-themes-dark.png`)});
+    await page.locator('#visual-theme').selectOption('paper');
+    await page.setViewportSize({width: 320, height: 780});
+    await checkMode('dark');
+    assert.ok((await previews.nth(1).boundingBox()).y > (await previews.first().boundingBox()).y);
+    const oneLine = await page.locator('main li > strong').filter({hasText: 'Glassmorphic'}).evaluate(
+      label => label.offsetHeight <= Math.ceil(parseFloat(getComputedStyle(label).lineHeight)),
+    );
+    assert.ok(oneLine, 'The Glassmorphic name fits beside its setting on a narrow screen');
+    await previews.first().scrollIntoViewIfNeeded();
+    await page.screenshot({path: path.join(artifactsDirectory, `${browserName}-theme-phone.png`)});
+    await page.emulateMedia({media: 'print'});
+    await checkMode('light');
+    await page.emulateMedia({media: 'screen'});
+    await previews.first().focus();
+    await page.keyboard.press('Enter');
+    await page.waitForURL('**/assets/content/assets/theme-previews/classic-dark.png');
+    await assertClean(errors, 'Theme guide');
+    return 'theme preview links, mode switching, responsive layout and print passed';
+  } finally {
+    await page.close();
+  }
+}
+
+async function checkLivePreview(browser, browserName) {
+  const root = path.join(workspace, browserName);
+  const docs = path.join(root, 'docs');
+  const source = path.join(docs, 'guides', 'writing.md');
+  const paragraphs = 'Keep reading the guide.\n\n'.repeat(35);
+  // An ordinary heading must not collide with the preview's error notice.
+  const guide = `# Writing\n\n## DocSprout preview error\n\n${paragraphs}## Editing\n\nOriginal sentence.\n\n${paragraphs}`;
+  const page = await browser.newPage({viewport: {width: 390, height: 800}, reducedMotion: 'reduce'});
+  page.setDefaultTimeout(12_000);
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  let preview;
+  try {
+    await mkdir(path.dirname(source), {recursive: true});
+    await writeFile(path.join(docs, 'docsprout.json'), JSON.stringify({schema_version: 1, project: {name: 'Handbook'}}));
+    await writeFile(path.join(docs, 'layout.md'),
+      'Layout-Version: 1\nHome: index.md\n\n# Guides\n- [Home](index.md)\n- [Writing](guides/writing.md)\n');
+    await writeFile(path.join(docs, 'index.md'), '# Handbook\n');
+    await writeFile(source, guide);
+    const probe = createServer();
+    probe.listen(0, '127.0.0.1');
+    await once(probe, 'listening');
+    const {port} = probe.address();
+    await new Promise(resolve => probe.close(resolve));
+    preview = spawn(process.env.PYTHON || 'python', [
+      '-u', '-m', 'docsprout', 'serve', '--root', root, '--port', String(port),
+    ], {env: pythonEnvironment(), stdio: ['ignore', 'pipe', 'inherit']});
+    await withTimeout(new Promise((resolve, reject) => {
+      preview.once('error', reject);
+      preview.once('exit', code => reject(new Error(`Preview exited with ${code}`)));
+      let output = '';
+      preview.stdout.on('data', chunk => {
+        output += chunk;
+        if (output.includes('Serving documentation at')) resolve();
+      });
+    }), 'Preview startup', 30_000);
+    const url = `http://127.0.0.1:${port}/guides/writing.html?mode=test#editing`;
+    await page.goto(url);
+    assert.equal(await page.locator('#docsprout-preview-error').count(), 1, 'The heading owns its anchor');
+    const heading = page.locator('main #editing');
+    await page.waitForSelector('.site-header.is-compact');
+    await heading.evaluate(element => window.scrollBy({top: element.getBoundingClientRect().top - 95, behavior: 'instant'}));
+    const before = (await heading.boundingBox()).y;
+    const edited = guide.replace('Original sentence.', 'Saved sentence.').replace('## Editing', 'Extra paragraph.\n\n## Editing');
+    await writeFile(source, edited);
+    await page.getByText('Saved sentence.', {exact: true}).waitFor();
+    await page.waitForFunction(y => Math.abs(document.getElementById('editing').getBoundingClientRect().top - y) < 3, before);
+    assert.equal(page.url(), url);
+    await writeFile(source, edited + '[Missing](missing.md)\n');
+    const alert = page.getByRole('alert').filter({hasText: 'missing.md'});
+    await alert.waitFor();
+    assert.match(await alert.innerText(), /docs\/guides\/writing\.md/);
+    assert.ok(Math.abs((await heading.boundingBox()).y - before) < 3, 'A failed build preserves the reading position');
+    assert.ok(await page.getByText('Saved sentence.', {exact: true}).isVisible());
+    await page.screenshot({path: path.join(artifactsDirectory, `${browserName}-preview-error.png`)});
+    await page.getByRole('button', {name: 'Dismiss', exact: true}).click();
+    await alert.waitFor({state: 'hidden'});
+    await writeFile(source, edited + '[Another link](another.md)\n');
+    await page.getByRole('alert').filter({hasText: 'another.md'}).waitFor();
+    await writeFile(source, edited.replace('Saved sentence.', 'Corrected sentence.'));
+    await page.getByText('Corrected sentence.', {exact: true}).waitFor();
+    await page.waitForLoadState('load');
+    await page.waitForResponse('**/.docsprout-preview');
+    assert.equal(await page.getByRole('alert').count(), 0);
+    await assertClean(errors, 'Live preview');
+    return 'live preview, reading position and recovery passed';
+  } finally {
+    await page.close();
+    if (preview?.exitCode === null && preview.kill()) await once(preview, 'exit');
+  }
+}
+
 async function assertClean(errors, description) {
   assert.deepEqual(errors, [], `${description} should produce a clean browser console`);
 }
 
 await mkdir(artifactsDirectory, {recursive: true});
+const workspace = await mkdtemp(path.join(repository, 'build', 'reader-test-'));
+const siteDirectory = path.join(workspace, 'site');
 let server;
 try {
   if (requestedBrowser && !Object.hasOwn(browsers, requestedBrowser)) {
@@ -376,6 +508,8 @@ try {
       try {
         const browserVersion = browser.version();
         const checks = [
+          await checkThemeGuide(browser, browserName, baseUrl),
+          await checkLivePreview(browser, browserName),
           await checkSearch(browser, baseUrl, assertClean),
           await checkIndexStates(browser, baseUrl),
           await checkAccessibilityAndLayouts(browser, browserName, baseUrl, browserVersion),
@@ -409,6 +543,7 @@ try {
       console.error(`Server cleanup failed: ${error.stack || error.message}`);
     }
   }
+  await rm(workspace, {recursive: true, force: true, maxRetries: 3});
   await writeFile(path.join(artifactsDirectory, 'results.json'), `${JSON.stringify({
     node: process.version,
     browser: requestedBrowser || 'all',

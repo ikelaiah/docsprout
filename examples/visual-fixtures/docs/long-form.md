@@ -3,6 +3,22 @@
 This page exercises sustained reading, section rhythm, the table of contents,
 page navigation and the reading-progress indicator.
 
+## Scale a map
+
+On a 1:50,000 map, one centimetre on paper covers 500 metres on the ground.
+
+```python
+def metres(cm):
+    return cm * 500
+```
+
+> [!TIP] Follow the bends in the trail when you measure it.
+
+| On the map | On the ground |
+| --- | --- |
+| 2 cm | 1,000 m |
+| 5 cm | 2,500 m |
+
 ## Why reading measure matters
 
 Documentation often combines conceptual explanation with exact commands. A
@@ -59,5 +75,5 @@ end;
 ## Closing check
 
 The final section makes the fixture tall enough to exercise reading progress and
-sticky navigation. Inspect this page in Classic, Paper and E-ink, then repeat
+sticky navigation. Inspect this page in Classic, Paper, E-ink and Glassmorphic
 with Light, Dark and System colour choices.
