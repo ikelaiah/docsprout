@@ -1,0 +1,88 @@
+<style>
+  .docsprout-preview-error {
+    position: fixed;
+    z-index: var(--dk-z-results);
+    inset: auto 1rem 1rem;
+    margin-inline: auto;
+    max-width: 36rem;
+    max-height: 35vh;
+    overflow: auto;
+    overflow-wrap: anywhere;
+    padding: .85rem 1rem;
+    border: 1px solid var(--dk-border);
+    border-inline-start: .3rem solid var(--dk-interactive);
+    border-radius: var(--dk-radius);
+    background: var(--dk-raised);
+    color: var(--dk-text);
+    box-shadow: var(--dk-shadow);
+    font: .9rem/1.5 var(--dk-font-ui);
+  }
+  .docsprout-preview-error button { float: right; margin-inline-start: .75rem; }
+  .docsprout-preview-error div { margin-top: .3rem; font-family: var(--dk-font-mono); }
+  @media print { .docsprout-preview-error { display: none; } }
+</style>
+<div class="docsprout-preview-error" hidden>
+  <button type="button">Dismiss</button>
+  <strong>Showing the last successful build</strong>
+  <div role="alert"></div>
+</div>
+<script data-preview-revision="{{revision}}">
+(() => {
+  const revision = document.currentScript.dataset.previewRevision;
+  const notice = document.querySelector('.docsprout-preview-error');
+  const detail = notice.querySelector('[role="alert"]');
+  notice.querySelector('button').addEventListener('click', () => { notice.hidden = true; });
+
+  // Track a section even when an edit adds lines above the current viewport.
+  function reload() {
+    const position = {y: window.scrollY};
+    for (const heading of document.querySelectorAll('main :is(h1,h2,h3,h4,h5,h6)[id]')) {
+      const offset = heading.getBoundingClientRect().top;
+      if (offset > window.innerHeight / 3) break;
+      position.id = heading.id;
+      position.offset = offset;
+    }
+    history.replaceState({...history.state, docsproutPosition: position}, '');
+    history.scrollRestoration = 'manual';
+    location.reload();
+  }
+
+  const position = history.state?.docsproutPosition;
+  if (position) {
+    history.replaceState({...history.state, docsproutPosition: null}, '');
+    window.addEventListener('pageshow', () => {
+      window.scrollTo({top: position.y, behavior: 'instant'});
+      // The mobile header changes height on the first scrolled frame.
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        const heading = position.id && document.getElementById(position.id);
+        const top = heading ? window.scrollY + heading.getBoundingClientRect().top - position.offset : position.y;
+        window.scrollTo({top, behavior: 'instant'});
+        history.scrollRestoration = 'auto';
+      }));
+    }, {once: true});
+  }
+
+  async function checkPreview() {
+    try {
+      const response = await fetch('/.docsprout-preview', {cache: 'no-store'});
+      if (!response.ok) throw new Error('Preview unavailable');
+      const status = await response.json();
+      if (status.revision && status.revision !== revision) {
+        reload();
+        return;
+      }
+      const message = status.error || '';
+      if (message !== detail.textContent) {
+        notice.hidden = !message;
+        detail.textContent = message;
+      }
+    } catch {
+      // The author may have stopped the server and started it again.
+      setTimeout(checkPreview, 3000);
+      return;
+    }
+    setTimeout(checkPreview, 750);
+  }
+  checkPreview();
+})();
+</script>

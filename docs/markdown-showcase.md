@@ -2,8 +2,8 @@
 
 Most sections of this page show the Markdown source first, in a code block,
 then the same content rendered by DocSprout underneath. Write the source in a
-file under `docs/`, save, and reload your preview to see the same result on
-your own site.
+published file under `docs/`, save it and check the result in your
+[local preview](building.md#preview-while-you-write).
 
 For diagrams, use an exported SVG or raster image with descriptive alternative
 text. [Draw one idea at a time](writing-great-docs.md#draw-one-idea-at-a-time)

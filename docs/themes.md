@@ -1,96 +1,76 @@
 # Choose colours and a visual theme
 
-This page is the colour and style reference in the
-[customisation order](configuration.md#changing-colours-logo-and-presentation).
-You do not need CSS to give a DocSprout site its own identity. Start with one
-colour preset and one visual style in `docs/docsprout.json`:
+Compare Classic, Paper, E-ink and Glassmorphic on the same map-reading
+guide. Choose **Light** or **Dark** under **Mode** to switch all four
+previews. On a phone, open **Display** first. Select any preview to see
+it at full size.
+
+- **Classic** `classic`
+  *In tutorials, accent lines mark each step and dark panels set code apart.*
+  [![Classic in light mode with a teal heading rule and a dark code panel](assets/theme-previews/classic-light.png)](assets/theme-previews/classic-light.png)
+  [![Classic in dark mode with a teal heading rule and coloured syntax](assets/theme-previews/classic-dark.png)](assets/theme-previews/classic-dark.png)
+- **Paper** `paper`
+  *Serif type and warm colours give long guides the feel of a printed book.*
+  [![Paper in light mode with serif text and a cream code panel](assets/theme-previews/paper-light.png)](assets/theme-previews/paper-light.png)
+  [![Paper in dark mode with warm ivory type on a brown page](assets/theme-previews/paper-dark.png)](assets/theme-previews/paper-dark.png)
+- **E-ink** `e-ink`
+  *Ruled tables and bold keywords keep reference pages clear in monochrome.*
+  [![E-ink in light mode with black rules, a dashed tip and a grid table](assets/theme-previews/e-ink-light.png)](assets/theme-previews/e-ink-light.png)
+  [![E-ink in dark mode with pale rules and bold keywords on charcoal](assets/theme-previews/e-ink-dark.png)](assets/theme-previews/e-ink-dark.png)
+- **Glassmorphic** `glassmorphic`
+  *Rounded panels and soft tints carry your brand colour into product guides.*
+  [![Glassmorphic in light mode with a cool tint and rounded code panel](assets/theme-previews/glassmorphic-light.png)](assets/theme-previews/glassmorphic-light.png)
+  [![Glassmorphic in dark mode with a deep blue background and soft highlights](assets/theme-previews/glassmorphic-dark.png)](assets/theme-previews/glassmorphic-dark.png)
+
+## Set your style
+
+Use the **Style** menu to try a style on this whole page. To use it in your
+own project, open `docs/docsprout.json` and set `theme.style` to the lowercase
+name beside the preview. All four previews use the `teal` preset.
+
+Here’s a complete example for Paper. If your file already has a `theme`
+section, edit just the settings you want to change.
 
 ```json
 {
   "schema_version": 1,
   "project": {"name": "MyLibrary-FP"},
   "theme": {
-    "preset": "purple",
+    "preset": "teal",
     "style": "paper"
   }
 }
 ```
 
+Save the file and [preview your site](building.md#preview-while-you-write).
+The [single-version example](https://github.com/ikelaiah/docsprout/tree/v1.7.0/examples/single-version)
+also uses Paper. To add a logo or banner, follow the
+[customisation guide](configuration.md#changing-colours-logo-and-presentation).
+
 ## Two choices that do different jobs
 
-Visitors can choose a **Mode**: **System**, **Light** or **Dark**. System
-follows their browser or operating-system preference. You do not need to
-configure modes.
+**Style** sets the typography, code blocks, tables and other page details.
+Classic is the default. To let readers switch styles, add
+`"style_picker": true` inside `theme`. Your chosen style is their starting
+point.
 
-You choose the site's **Style**:
+**Mode** controls light and dark colours. Every site offers **System**,
+**Light** and **Dark**. System follows the reader’s device. DocSprout
+remembers the reader’s choices when browser storage is available.
 
-- **Classic** (`classic`) pairs crisp surfaces with accent-edged section
-  headings, an accent-ruled hero, an accent edge on hovered cards and
-  window-style code blocks;
-- **Paper** (`paper`) sets long guides on a warm, layered reading sheet with
-  lighter serif headings, italic introductory copy, an editorial drop cap,
-  pull-quote callouts, stacked-sheet cards and code printed on the page in
-  warm, muted colours (dark panels in Dark mode);
-- **E-ink** (`e-ink`) pairs square, flat surfaces with uppercase subheads,
-  double rules, ink-only colour, grid-bordered tables and still,
-  shadow-free cards;
-- **Glassmorphic** (`glassmorphic`) stages a glowing hero, softly lit frosted
-  panels with specular edges, frosted code blocks, rounded controls,
-  hover-glowing cards and a gradient hero title.
-
-Visitors see only your Style. To offer a **Style** menu as well, set
-`"style_picker": true` in `theme`. Your `style` is then the starting choice.
-DocSprout remembers a visitor's Mode, and Style when offered, in the browser
-when storage is available.
-
-Links follow one system in every style: inline content links carry a
-persistent underline, because colour alone never identifies them; navigation
-chrome—the sidebar, contents, search results, page navigation and
-footer—never underlines, signalling hover with a background tint or colour
-shift instead, and buttons never underline.
-
-The maintained
-[single-version example](https://github.com/ikelaiah/docsprout/tree/v1.6.0/examples/single-version)
-uses Paper (`"style": "paper"`), so its built opening page shows the
-warm reading surface.
-
-Classic is the showcase default: it keeps the header, navigation and reading
-surface quiet so ordinary Markdown supplies the personality. Paper, E-ink and
-Glassmorphic share the same spacing and semantic states, with their own reading
-surfaces, typography and chrome. No custom CSS is needed to make any
-of them publication-ready.
-
-All four share the same component rules, with theme tokens controlling their
-corners and materials in both colour modes. Typography and decoration use local
-CSS and system fonts, with no additional downloads.
+All four styles use system fonts and local assets. Links in the article
+stay underlined, so readers can recognise them by more than colour.
 
 ## E-ink and Glassmorphic in practice
 
-**E-ink** is an ink-on-paper manual: flat white or near-black surfaces, ruled
-headings with uppercase subheads, double-rule titles and dividers, square
-corners, permanently underlined links, grid-bordered tables with flat rows
-and an undecorated hero—no shadows, no gradients. It is ink-only: links,
-focus rings, buttons, active navigation, icons and syntax use the text colour
-whatever accent you configure. Callout types differ by rule and marker shape
-(thin, dashed, double, framed), and code is highlighted by weight: bold
-keywords, italic comments. It suits long-form reading and displays where
-colour is unreliable; its dark variant is a dimmed night-reading surface rather than a
-saturated dark theme.
+**E-ink** uses a single ink colour for links, controls, focus rings and
+syntax, even if you set an accent. It distinguishes callouts by their
+borders. Tips have a dashed line, important notes have a double line and
+warnings have a frame.
 
-**Glassmorphic** puts a viewport-anchored mesh of soft accent tints behind
-frosted chrome: the header, hero, navigation panels, cards and search float on
-translucent, blurred layers with specular edges, an inner bottom shade and
-larger rounded corners. The hero is a glowing stage rather than a panel: accent
-veils replace the dot texture, and cards answer hover with an accent glow and
-a gentle lift. The
-hero title carries an accent gradient where the browser supports background
-text clipping, and falls back to the solid text colour elsewhere. Titles that
-open with an emoji keep solid ink everywhere so the glyph survives. In dark
-mode the hero border picks up an accent tint for an aurora feel. The
-mesh tint is capped per stop and translucent surfaces stay mostly opaque, so
-every text combination is covered by the same build-time contrast proof as the
-other styles; browsers without `backdrop-filter` fall back to the solid surface
-tokens, so the style never depends on the blur effect.
+**Glassmorphic** uses your accent to tint the background and highlight
+the home page. Browsers that lack blur support use solid panels. The
+[contrast checks](#one-accent-is-enough) account for the background tints.
 
 ## Pick an accent colour
 
@@ -123,7 +103,7 @@ hexadecimal values:
 Test custom colours in both Light and Dark mode. Links, selected navigation and
 keyboard focus must remain easy to see. A preset is safer when you are unsure.
 The maintained
-[minimal example](https://github.com/ikelaiah/docsprout/tree/v1.6.0/examples/minimal)
+[minimal example](https://github.com/ikelaiah/docsprout/tree/v1.7.0/examples/minimal)
 uses the exact teal values shown above; its built links, selected navigation
 and focus state use that accent.
 

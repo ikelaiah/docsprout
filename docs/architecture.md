@@ -35,8 +35,12 @@ To follow that guide through the code, start at the command line.
    build succeeds. A failed render leaves the previous site available. Staging
    beside the destination keeps directory renames on the same filesystem.
 
-`serve` rebuilds that same site when source files change. `audit.py` adds
-publication diagnostics, including warnings about image descriptions and
+`preview.py` rebuilds that same site when source files change. Each successful
+build gets a new revision. The local server adds `preview.html` to the HTML
+response so the browser can check that revision and display build errors.
+The files on disk stay ready for publication.
+
+`audit.py` adds publication diagnostics, including warnings about image descriptions and
 heading structure. `versions.py` checks immutable release references and
 builds historical releases from isolated Git archives. `safety.py` limits
 replacement of existing output to DocSprout-owned directories. `build-all`
@@ -109,6 +113,6 @@ needs no custom CSS; the custom stylesheet mechanism is a deliberately bounded
 escape hatch whose inclusion mechanics DocSprout owns and whose accessibility
 the author owns.
 
-Downstream projects should pin released tags such as `v1.6.0`, never the main
+Downstream projects should pin released tags such as `v1.7.0`, never the main
 branch. The stable boundary and deprecation policy are in [Machine-readable
 contracts](machine-contracts.md).

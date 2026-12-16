@@ -1,7 +1,7 @@
-# Qualification evidence for DocSprout v1.6.0
+# Qualification evidence for DocSprout v1.7.0
 
-DocSprout v1.6.0 updates the mobile display controls, Markdown tables and build
-diagnostics. Every supported platform and Python version below runs through
+DocSprout v1.7.0 adds live preview and a visual comparison of the four
+built-in styles. Every supported platform and Python version below runs through
 automated qualification on pull requests and releases.
 
 Evidence levels: **automated** rows run in CI with their test tooling installed;
@@ -14,7 +14,7 @@ as completed when the required tooling is absent.
 | --- | --- | --- |
 | Which Python versions? | Python 3.10–3.14 | [Supported Python versions](#supported-python-versions) |
 | Which operating systems? | Linux, Windows and macOS | [Qualified operating systems](#qualified-operating-systems) |
-| What is checked automatically? | The unit suite, package artifacts, generated-site contracts and browser reader scenarios | [Package qualification](#package-qualification), [accessibility qualification](#accessibility-qualification) and [v1.6.0 additions](#v160-additions) |
+| What is checked automatically? | The unit suite, package artifacts, generated-site contracts and browser reader scenarios | [Package qualification](#package-qualification), [accessibility qualification](#accessibility-qualification) and [v1.7.0 additions](#v170-additions) |
 | What still needs a person? | Actual Safari, touch-device and screen-reader checks, plus visual inspection | [Manual browser/keyboard matrix](#manual-browserkeyboard-matrix) and [known limitations](#known-limitations) |
 
 ## Supported Python versions
@@ -293,6 +293,16 @@ site configuration; no schema, route or token value changes:
   and `_run_git` when Git is unavailable, plus manifest rejection of release
   names reserved for generated output (`versions.json`, `index.html`) and
   names that differ only by case on case-insensitive filesystems.
+
+## v1.7.0 additions
+
+- Browser tests edit a nested guide while `docsprout serve` runs. They check
+  the reading position, a failed rebuild, dismissal of one error, a second
+  error and automatic recovery.
+- Package and CLI tests verify that the installed server supplies the preview
+  client and that the static HTML on disk stays free of preview code.
+- Browser tests check all four [theme previews](themes.md) in both modes,
+  keyboard access to full-size images, the narrow layout and print styles.
 
 ## v1.6.0 additions
 

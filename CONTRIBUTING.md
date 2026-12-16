@@ -33,6 +33,7 @@ docsprout build --output build/docs-site
 | Module | Responsibility | Main tests |
 | --- | --- | --- |
 | `docsprout/cli.py` | command surface and `init`/`serve`/`doctor` orchestration | `test_cli`, `test_qualification_cli` |
+| `docsprout/preview.py` and `preview.html` | local rebuilds, live refresh and browser diagnostics | `test_cli`, `test_qualification_cli`, `browser_reader.mjs` |
 | `docsprout/config.py` | configuration discovery, validation and the legacy `dockit.json` filename | `test_config`, `test_compatibility_corpus` |
 | `docsprout/build.py` | page rendering, routes, assets and the search index | `test_build`, `test_route_collisions` |
 | `docsprout/markdown.py` | safe Markdown subset and heading slugs | `test_markdown` |
@@ -83,7 +84,9 @@ and its verification in the change description.
 `tests/browser_reader.mjs` builds and serves the site under a path prefix, then
 checks Chromium, Firefox and WebKit. It exercises real keyboard search,
 nested links, delayed and invalid indexes, accessible controls and the build
-diagram at four widths in four themes and both colour modes. Screenshots and
+diagram at four widths in four themes and both colour modes. It also starts
+`docsprout serve` on a temporary project, edits a guide, checks the reading
+position and verifies recovery from a broken link. Screenshots and
 one JSON results file go to `build/reader-artifacts/`. GitHub Actions runs an
 isolated job for each browser and keeps those artifacts for 14 days.
 
@@ -108,6 +111,9 @@ system restriction that reinstalling cannot fix. CI uploads the logs with the
 phone and desktop screenshots, including after a failed check. Screenshots
 still need a human to judge text legibility. The browser suite complements the
 [visual inspection matrix](docs/visual-fixtures.md).
+
+After editing a visual style or the map example, run `npm run theme-previews`
+and review the [theme comparison](docs/visual-fixtures.md#update-the-theme-comparison).
 
 For detailed local browser-startup diagnostics in PowerShell, set
 `$env:DEBUG='pw:browser*'` before `npm run test:browser`.

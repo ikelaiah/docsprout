@@ -18,7 +18,7 @@ Run both commands from the repository's top-level folder—the one that contains
 `README.md` or `.git/`:
 
 ```bash
-python -m pip install "https://github.com/ikelaiah/docsprout/archive/refs/tags/v1.6.0.zip"
+python -m pip install "https://github.com/ikelaiah/docsprout/archive/refs/tags/v1.7.0.zip"
 docsprout init
 ```
 
@@ -84,7 +84,9 @@ docsprout serve
 
 `check` validates the configuration and links without writing a site; `serve`
 builds a [local preview](http://127.0.0.1:8000/) and watches the files
-you edit. Keep it running while you work and reload the browser after a save.
+you edit. Keep it running while you work. See
+[Preview while you write](building.md#preview-while-you-write) for how to
+see your edits and fix a failed build.
 
 ## 3. Shape the site around what you already have
 

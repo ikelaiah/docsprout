@@ -97,3 +97,24 @@ The fixture is also the maintained [custom CSS](custom-css.md) example: its
 `docs/assets/custom.css` uses the documented `--dk-*` tokens, every built page
 loads it after DocSprout's styles, and CI builds the fixture on every change, so
 the safe inclusion mechanism is always exercised.
+
+## Update the theme comparison
+
+The [theme guide](themes.md) shows **Scale a map** from
+`examples/visual-fixtures/docs/long-form.md`. Edit that section once to
+change the sample for every style.
+
+After changing the sample or the styles, run these commands from the
+repository root. The first two set up the browser for a fresh checkout.
+
+```bash
+npm ci
+npx playwright install chromium
+npm run theme-previews
+```
+
+The last command builds the fixture in a temporary folder and captures
+each style in light and dark mode. Check that the heading, code, tip and
+last table row are visible in each image. Commit the updated PNGs in
+`docs/assets/theme-previews/` alongside the change. Ordinary site builds
+use the checked-in images and run entirely in Python.

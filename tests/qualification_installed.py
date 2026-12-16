@@ -5,7 +5,7 @@ installed from a built wheel or sdist, from a working directory outside the
 source tree. Every path used here is a fresh temporary directory, so a passing
 run is evidence that the package does not depend on repository-only files.
 
-    python qualification_installed.py --expected-version 1.6.0
+    python qualification_installed.py --expected-version 1.7.0
 
 The script is deliberately self-contained (stdlib only) so it can be copied or
 run from any location without importing anything from the repository.
@@ -32,7 +32,7 @@ from docsprout.github_pages import CANONICAL_WORKFLOW_RELATIVE_PATH, render_work
 
 EXPECTED_MODULES = (
     "archive", "assets", "audit", "build", "cli", "config", "discovery", "errors",
-    "github_pages", "highlight", "layout_markdown", "markdown", "models", "safety", "versions",
+    "github_pages", "highlight", "layout_markdown", "markdown", "models", "preview", "safety", "versions",
 )
 
 
@@ -290,6 +290,7 @@ def qualify_serve() -> None:
         try:
             page = read_with_retries(port)
             require("Welcome to the documentation." in page, "served home page lacks expected content")
+            require("data-preview-revision" in page, "served home page lacks the live preview client")
             css = read_with_retries(port, "/assets/site.css")
             require("--dk-accent" in css, "served site asset lacks expected CSS")
         finally:

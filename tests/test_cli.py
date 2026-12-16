@@ -10,7 +10,8 @@ import unittest
 from unittest.mock import patch
 
 from docsprout import build as build_module
-from docsprout.cli import _PreviewBuilder, _watch_preview, main
+from docsprout.cli import main
+from docsprout.preview import _PreviewBuilder, _watch_preview
 from docsprout.errors import DocSproutError
 
 
@@ -199,7 +200,7 @@ class CliTests(unittest.TestCase):
                 return Server()
 
             output = io.StringIO()
-            with patch("docsprout.cli.ThreadingHTTPServer", side_effect=make_server):
+            with patch("docsprout.preview.ThreadingHTTPServer", side_effect=make_server):
                 with redirect_stdout(output):
                     self.assertEqual(0, main(["serve", "--root", str(root), "--host", "127.0.0.1", "--port", "8000"]))
 
@@ -236,7 +237,7 @@ class CliTests(unittest.TestCase):
 
             renderer.write_text("updated renderer", encoding="utf-8")
 
-            with patch("docsprout.cli.importlib.reload") as reload:
+            with patch("docsprout.preview.importlib.reload") as reload:
                 self.assertTrue(preview.rebuild_if_changed())
             self.assertTrue(reload.called)
 
@@ -288,6 +289,7 @@ class CliTests(unittest.TestCase):
             preview = _PreviewBuilder(root=root, output=root / "build" / "docs-site", release="preview")
             preview.build_initial()
             index = root / "docs" / "index.md"
+            initial = json.loads(preview.status())
             index.write_text("# Home\n\n```\nunclosed\n", encoding="utf-8")
             output = io.StringIO()
             with redirect_stdout(output):
@@ -295,12 +297,18 @@ class CliTests(unittest.TestCase):
                     preview.poll()
             self.assertEqual(1, output.getvalue().count("Preview rebuild failed"))
             self.assertIn("Still serving the last successful preview", output.getvalue())
+            failed = json.loads(preview.status())
+            self.assertEqual(initial["revision"], failed["revision"])
+            self.assertIn("docs/index.md:3:", failed["error"])
 
             index.write_text("# Fixed\n", encoding="utf-8")
             output = io.StringIO()
             with redirect_stdout(output):
                 preview.poll()
             self.assertIn("Rebuilt documentation preview.", output.getvalue())
+            recovered = json.loads(preview.status())
+            self.assertNotEqual(initial["revision"], recovered["revision"])
+            self.assertIsNone(recovered["error"])
 
     def test_preview_watcher_survives_transient_source_errors(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
@@ -470,7 +478,7 @@ class CliTests(unittest.TestCase):
             docs = root / "docs"
             docs.mkdir()
             (docs / "docsprout.json").write_text('{"schema_version": 1, "project": {"name": "Broken"}}', encoding="utf-8")
-            with patch("docsprout.cli.ThreadingHTTPServer") as server:
+            with patch("docsprout.preview.ThreadingHTTPServer") as server:
                 self.assertEqual(1, main(["serve", "--root", str(root)]))
             server.assert_not_called()
 

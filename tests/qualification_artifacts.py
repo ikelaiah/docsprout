@@ -30,11 +30,13 @@ def _check_wheel(path: Path, version: str, failures: list[str]) -> int:
             "__init__.py", "__main__.py", "archive.py", "assets.py", "audit.py",
             "build.py", "cli.py", "config.py", "discovery.py", "errors.py",
             "github_pages.py", "highlight.py", "layout_markdown.py", "markdown.py", "models.py",
-            "safety.py", "versions.py",
+            "preview.py", "safety.py", "versions.py",
         )
         for module in expected_modules:
             if f"docsprout/{module}" not in names:
                 failures.append(f"wheel missing docsprout/{module}")
+        if "docsprout/preview.html" not in names:
+            failures.append("wheel missing docsprout/preview.html")
         for shim in ("__init__.py", "__main__.py"):
             if f"dockit_fp/{shim}" not in names:
                 failures.append(f"wheel missing compatibility shim dockit_fp/{shim}")
@@ -84,6 +86,7 @@ def _check_sdist(path: Path, version: str, failures: list[str]) -> int:
         prefix = f"docsprout-{version}/"
         for required in (
             "pyproject.toml", "README.md", "src/docsprout/__init__.py", "src/docsprout/cli.py",
+            "src/docsprout/preview.py", "src/docsprout/preview.html",
             "src/dockit_fp/__init__.py", "src/dockit_fp/__main__.py",
             "src/docsprout/vendor/katex/katex.min.js", "src/docsprout/vendor/katex/katex.min.css",
             "src/docsprout/vendor/katex/fonts/KaTeX_Main-Regular.woff2", "src/docsprout/vendor/katex/LICENSE",
