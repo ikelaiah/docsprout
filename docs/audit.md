@@ -36,6 +36,22 @@ The JSON report is a versioned machine contract: it begins with
 `"schema_version": 1` and then reports `pages`, `errors`, `warnings` and the
 ordered `findings` array. See [Machine-readable contracts](machine-contracts.md).
 
+## Review your writing
+
+Run `docsprout audit --writing` before your final read-through. Each
+suggestion includes a file and line number. These checks are optional.
+
+| Warning | Try this edit |
+| --- | --- |
+| DK105 · Vague link such as “click here” | Name the task, for example “Download the sample project”. |
+| DK106 · Generic image description such as “diagram” | Explain what changes between the first step and the last. |
+| DK107 · Over 500 words between headings | Add a subheading where a new task begins. |
+
+The word count estimates whitespace-separated words, including the heading.
+Code blocks and display math are skipped. Keep a long section together if
+splitting it would interrupt a worked example. Use `--writing --strict` only
+when you want these warnings to fail a check. The default audit is unchanged.
+
 ## What is checked
 
 Audit uses the same configured navigation, root `README.md` handling and

@@ -196,7 +196,28 @@ def _visible_prose_lines(source: str, code_lines: frozenset[int] = frozenset()) 
     return visible
 
 
-def _audit_page(page: _AuditPage, pages: dict[str, _AuditPage], root: Path) -> list[Finding]:
+def _writing_feedback(page: _AuditPage, lines: list[str], headings: list[int]) -> list[Finding]:
+    """Offer editorial hints only on request. Preserve original file locations."""
+    feedback = []
+    for number, line in enumerate(lines, 1):
+        for link in LINK.finditer(line):
+            if link.group(1).strip().casefold() in {"here", "click here", "read more", "more"}:
+                feedback.append(_finding("DK105", "warning", page, number, "Vague link text",
+                                         "Name the destination or action, such as ‘Install the CLI’.", link.group(1)))
+        for image in IMAGE.finditer(line):
+            if image.group(1).strip().casefold() in {"image", "screenshot", "photo", "diagram", "picture"}:
+                feedback.append(_finding("DK106", "warning", page, number, "Generic image description",
+                                         "Describe what the reader should learn from this image.", image.group(1)))
+    starts = headings if headings[:1] == [1] else [1, *headings]
+    for start, end in zip(starts, starts[1:] + [len(lines) + 1]):
+        words = sum(len(line.split()) for line in lines[start - 1:end - 1])
+        if words > 500:
+            feedback.append(_finding("DK107", "warning", page, start, f"Long section (about {words} words)",
+                                     "Consider a subheading where the reader starts a new task."))
+    return feedback
+
+
+def _audit_page(page: _AuditPage, pages: dict[str, _AuditPage], root: Path, writing: bool) -> list[Finding]:
     findings: list[Finding] = []
     structural_findings: list[Finding] = []
     inside_display_math = False
@@ -222,7 +243,8 @@ def _audit_page(page: _AuditPage, pages: dict[str, _AuditPage], root: Path) -> l
         if previous_level is not None and level > previous_level + 1:
             structural_findings.append(_finding("DK102", "warning", page, line_number, f"Heading level jumps from H{previous_level} to H{level}", "Use an intermediate heading level when it represents document structure."))
         previous_level = level
-    for line_number, visible in enumerate(_visible_prose_lines(page.text, page.code_lines), start=1):
+    lines = _visible_prose_lines(page.text, page.code_lines)
+    for line_number, visible in enumerate(lines, start=1):
         matches = [(match.start(), "image", match) for match in IMAGE.finditer(visible)]
         matches.extend((match.start(), "link", match) for match in LINK.finditer(visible))
         for _position, kind, match in sorted(matches, key=lambda item: item[0]):
@@ -233,15 +255,17 @@ def _audit_page(page: _AuditPage, pages: dict[str, _AuditPage], root: Path) -> l
                 if finding is not None:
                     findings.append(finding)
     findings.extend(structural_findings)
+    if writing:
+        findings.extend(_writing_feedback(page, lines, heading_lines))
     return findings
 
 
-def audit_project(root: Path) -> AuditResult:
+def audit_project(root: Path, *, writing: bool = False) -> AuditResult:
     """Audit the configured public pages without modifying the project."""
     root = root.resolve()
     page_list, excluded, config = _load_pages(root)
     pages = {page.source: page for page in page_list}
-    findings = [finding for page in page_list for finding in _audit_page(page, pages, root)]
+    findings = [finding for page in page_list for finding in _audit_page(page, pages, root, writing)]
     if config.palette and config.palette.note:
         config_file = f"docs/{config.config_filename or CONFIG_FILENAME}"
         findings.append(

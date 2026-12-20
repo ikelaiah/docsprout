@@ -54,7 +54,7 @@ The stable command names are `init`, `serve`, `check`, `audit`, `build`,
 | `build` | `--output`, `--release`, `--offline-archive` |
 | `build-all` | `--output` |
 | `serve` | `--host`, `--port` |
-| `audit` | `--strict`, `--format text\|json` |
+| `audit` | `--writing`, `--strict`, `--format text\|json` |
 | `github-pages` | `--update` |
 
 Successful commands exit 0. A documentation or release validation error exits

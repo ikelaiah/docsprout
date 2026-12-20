@@ -37,6 +37,8 @@ errors or warnings.
 | Desktop | 1440px | Sidebar, article and on-page outline align without crowding; the hero banner spans the content width without cutting its text; card icons align on the card baseline; oversized Markdown images stay within the prose column |
 | Long document | Above 1024px | Heading rhythm, reading progress and sticky local navigation |
 
+## Test keyboard navigation
+
 At each useful width, switch among Classic, Paper, E-ink and
 Glassmorphic and repeat with Light and Dark. Use only the keyboard to focus search with `/`, move among
 results with Arrow keys/Home/End, close results with Escape, and tab through
@@ -65,6 +67,8 @@ before the page navigation and footer.
 With a screen reader, confirm that the disclosure announces its collapsed and
 expanded state, the "Page outline" navigation is labelled, and the current
 section link is announced after opening it.
+
+## Check content widths and diagrams
 
 The fixture sets `layout.content_width` to `wide` so table and code behavior is
 easy to inspect. The maintained minimal example uses `compact`; DocSprout's own
