@@ -177,7 +177,12 @@ async function checkSearch(browser, baseUrl, assertClean) {
 
     await page.waitForLoadState('networkidle');
     await page.goto('about:blank');
-    await context.setOffline(true);
+    // WebKit's offline mode can block file: itself. Reject network access
+    // explicitly and fail if the standalone site even attempts a request.
+    await context.route(/^https?:/, route => {
+      errors.push(route.request().url());
+      return route.abort();
+    });
     const local = pathToFileURL(path.join(siteDirectory, 'decisions', '0001-boundaries.html'));
     await page.goto(local.href);
     await search.fill('reading width');
