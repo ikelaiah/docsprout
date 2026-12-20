@@ -8,6 +8,21 @@ These recipes decide **page structure**. For what the home page *shows*, see
 [Customize the home page](homepage-recipes.md); the two pages share archetype
 names but edit different layers.
 
+## Let readers explore a diagram
+
+Place an image on its own line with blank lines around it. Describe
+the relationship the diagram explains. The description also appears
+as the caption when a reader opens the enlarged view.
+
+```markdown
+![The builder turns each Markdown page into one HTML file.](assets/build.svg)
+```
+
+Select the image or focus it and press Enter. Use **+** and **−** to zoom,
+drag or use the arrow keys to pan, and press **0** to fit the image again.
+Escape returns to the page. Linked images keep their original destination.
+Try the [build diagram](architecture.md#follow-one-build).
+
 ## Library
 
 ```text

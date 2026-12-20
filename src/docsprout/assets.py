@@ -106,6 +106,17 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 .prose h6{font-size:.85rem;line-height:1.45;margin:1.6rem 0 .4rem;color:var(--dk-muted);letter-spacing:.05em;text-transform:uppercase}
 .prose p,.prose li,.prose dl{max-width:var(--dk-reading-width)}
 .prose img{max-width:100%;height:auto}
+.figure-open{display:block;padding:0;border:0;background:transparent;cursor:zoom-in;max-width:100%}
+.figure-open img{display:block}
+.image-viewer{box-sizing:border-box;width:100%;height:100%;max-width:none;max-height:none;padding:1rem;border:0;background:var(--dk-bg);color:var(--dk-text)}
+.image-viewer[open]{display:flex;flex-direction:column;gap:.75rem}
+.image-viewer nav{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.5rem}
+.image-viewer button{min-width:2.75rem;min-height:2.75rem;border:1px solid var(--dk-border);border-radius:.5rem;background:var(--dk-raised);color:inherit;font:inherit;cursor:pointer}
+.image-viewer figure{margin:0;flex:1;min-height:0;display:flex;flex-direction:column;gap:.75rem}
+.image-viewer figcaption{text-align:center;max-height:25%;overflow:auto}
+.image-viewer .canvas{flex:1;overflow:auto;display:flex;cursor:grab}
+.image-viewer img{margin:auto;flex:none;max-width:none;user-select:none}
+@media print{.image-viewer[open]{display:none}}
 .prose ul,.prose ol{margin:1rem 0 1.35rem;padding-left:1.45rem}
 .prose blockquote{max-width:var(--dk-reading-width);margin:1.5rem 0;padding:.2rem 1.25rem;border-left:3px solid var(--dk-border);color:var(--dk-muted)}
 .prose hr{margin:3rem 0;border:0;border-top:1px solid var(--dk-border)}
@@ -381,6 +392,74 @@ summary{cursor:pointer}
 
 SITE_JS = r'''
 (()=>{
+  function viewImage(source){
+    const viewer=document.createElement('dialog');
+    viewer.className='image-viewer';
+    viewer.setAttribute('aria-label','Image viewer');
+    viewer.innerHTML=`<nav aria-label="Image controls">
+      <button aria-label="Zoom out">−</button><output>100%</output>
+      <button aria-label="Zoom in">+</button><button>Fit</button><button>Close</button>
+      </nav><figure><div class="canvas" tabindex="0"><img alt="" draggable="false"></div>
+      <figcaption></figcaption></figure>`;
+    const canvas=viewer.querySelector('.canvas'), image=viewer.querySelector('img');
+    const [minus,plus,fit,close]=viewer.querySelectorAll('button');
+    image.src=source.src;
+    viewer.querySelector('figcaption').textContent=source.alt;
+    let scale=1;
+    function zoom(value){
+      scale=Math.min(5,Math.max(1,value));
+      const ratio=source.naturalWidth/source.naturalHeight || 1;
+      image.style.width=Math.min(canvas.clientWidth,canvas.clientHeight*ratio)*scale+'px';
+      viewer.querySelector('output').textContent=scale*100+'%';
+      minus.disabled=scale===1;
+      plus.disabled=scale===5;
+    }
+    minus.onclick=()=>zoom(scale-.5);
+    plus.onclick=()=>zoom(scale+.5);
+    fit.onclick=()=>zoom(1);
+    close.onclick=()=>viewer.close();
+    viewer.onkeydown=event=>{
+      event.stopPropagation();
+      if(event.ctrlKey||event.metaKey||event.altKey)return;
+      const key=event.key;
+      if(key==='+'||key==='=')plus.click();
+      else if(key==='-')minus.click();
+      else if(key==='0')fit.click();
+      else if(key.startsWith('Arrow')){
+        event.preventDefault();
+        canvas.scrollBy(({ArrowLeft:-64,ArrowRight:64})[key]||0,({ArrowUp:-64,ArrowDown:64})[key]||0);
+      }
+    };
+    canvas.onpointerdown=event=>{
+      if(event.pointerType==='mouse' && event.button===0)canvas.setPointerCapture(event.pointerId);
+    };
+    canvas.onpointermove=event=>{
+      if(event.pointerType==='mouse' && canvas.hasPointerCapture(event.pointerId))
+        canvas.scrollBy(-event.movementX,-event.movementY);
+    };
+    const resize=()=>zoom(scale);
+    window.addEventListener('resize',resize);
+    viewer.onclose=()=>{
+      window.removeEventListener('resize',resize);
+      viewer.remove();
+      source.parentElement.focus({preventScroll:true});
+    };
+    document.body.append(viewer);
+    viewer.showModal();
+    zoom(1);
+    close.focus();
+  }
+  if(window.HTMLDialogElement){
+    for(const image of document.querySelectorAll('.prose p > img:only-child')){
+      if(!image.alt.trim() || image.parentElement.textContent.trim() || image.closest('a'))continue;
+      const button=document.createElement('button');
+      button.className='figure-open';
+      button.setAttribute('aria-label','Enlarge image: '+image.alt);
+      button.onclick=()=>viewImage(image);
+      image.replaceWith(button);
+      button.append(image);
+    }
+  }
   const root=document.documentElement,key='docsprout-theme',legacyKey='dockit-fp-theme',select=document.querySelector('#theme-select');
   function readStored(primary,legacy){try{const value=localStorage.getItem(primary);if(value!==null)return value;const previous=localStorage.getItem(legacy);if(previous!==null){localStorage.setItem(primary,previous);localStorage.removeItem(legacy);return previous}}catch(_){}return null}
   function setTheme(value){if(value==='system')delete root.dataset.theme;else root.dataset.theme=value;try{localStorage.setItem(key,value)}catch(_){}}

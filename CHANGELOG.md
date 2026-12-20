@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 1.9.0
+
+### Added
+
+- Open a standalone diagram or screenshot in a full-screen viewer. Read its caption, zoom and pan with the keyboard, mouse or touch, then press Escape to return to your place.
+
 ## 1.8.0
 
 ### Added
