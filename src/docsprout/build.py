@@ -499,7 +499,13 @@ def _build_site(
         if rendered.sections:
             entry["sections"] = rendered.sections
         entries.append(entry)
-    (output / "search-index.json").write_text(json.dumps({"schema_version": 1, "entries": entries}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    index = {"schema_version": 1, "entries": entries}
+    # Encode as data, never interpolate Markdown directly into executable code.
+    (assets / "search-data.js").write_text(
+        "document.currentScript.searchData=" + json.dumps(index, separators=(",", ":")) + ";\n",
+        encoding="utf-8",
+    )
+    (output / "search-index.json").write_text(json.dumps(index, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     (output / "release.json").write_text(json.dumps({"schema_version": 1, "release": release, "page_count": len(entries)}, indent=2) + "\n", encoding="utf-8")
     return BuildResult(
         len(entries), len({page.section for page in config.pages}), config.legacy,

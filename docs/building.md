@@ -42,10 +42,19 @@ The build validates the configuration first, then writes the complete site to
 `build/docs-site` and prints the page count. The output is offline-ready: every
 asset is local, and `index.html` opens directly in a browser.
 
-Search loads a local JSON index, which browsers may block for pages opened
-directly from disk. Use `docsprout serve`, or [serve the built folder
-locally](troubleshooting.md#search-says-search-is-unavailable), for working
-search without an internet connection.
+## Read and print offline
+
+Extract the whole ZIP into one folder. Open `index.html` in your browser
+and try a search. The local copy uses `assets/search-data.js`, so you can
+search without a server or internet access. Keep the assets folder beside
+the pages. If your browser blocks local scripts, [serve the folder
+locally](troubleshooting.md#search-says-search-is-unavailable).
+
+Press Ctrl+P (Command+P on a Mac) to print the current page or save it as
+a PDF. Check the preview at your chosen paper size. The print layout wraps
+long commands and table cells and keeps headings with the text that follows.
+
+## Rebuild safely
 
 Single-site builds prepare their files beside the output folder and replace it
 only after rendering succeeds. If a link, configuration or rendering error
@@ -63,7 +72,7 @@ readable while you fix the source.
 ## Ship a ZIP
 
 ```bash
-docsprout build --release 1.10.0 --offline-archive dist/docsprout-docs-1.10.0.zip
+docsprout build --release 1.11.0 --offline-archive dist/docsprout-docs-1.11.0.zip
 ```
 
 The release label used for an offline archive must start with a letter or

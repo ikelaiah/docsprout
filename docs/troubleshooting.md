@@ -129,7 +129,9 @@ persists on a published site, rebuild and upload the complete output, including
 `search-index.json` beside each release's home page. You can still use the
 navigation while search is unavailable.
 
-If you opened an HTML file directly from disk, serve the built site locally:
+If you opened an HTML file directly from disk, check that you extracted
+the whole archive including `assets/search-data.js`. For older builds or
+browsers that block local scripts, serve the built site locally:
 
 ```bash
 python -m http.server 8000 --bind 127.0.0.1 --directory build/docs-site
