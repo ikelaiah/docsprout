@@ -246,6 +246,17 @@ async function checkAccessibilityAndLayouts(browser, browserName, baseUrl, brows
   const errors = [];
   const {context, page} = await openPage(browser, baseUrl, errors);
   try {
+    const enlarge = page.locator('.figure-open').first();
+    await enlarge.focus();
+    await page.keyboard.press('Enter');
+    const viewer = page.getByRole('dialog', {name: 'Image viewer'});
+    await viewer.waitFor();
+    assert.match(await viewer.locator('figcaption').innerText(), /quick-start/);
+    await page.keyboard.press('+');
+    assert.equal(await viewer.locator('output').innerText(), '150%');
+    await page.keyboard.press('Escape');
+    await viewer.waitFor({state:'hidden'});
+    assert(await enlarge.evaluate(button => button === document.activeElement));
     const headingLevels = await page.locator('main :is(h1, h2, h3, h4, h5, h6)')
       .evaluateAll(headings => headings.map(heading => Number(heading.tagName.slice(1))));
     assert.equal(headingLevels[0], 1, 'Main content starts with an h1');

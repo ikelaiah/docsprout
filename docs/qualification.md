@@ -1,6 +1,6 @@
-# Qualification evidence for DocSprout v1.8.0
+# Qualification evidence for DocSprout v1.9.0
 
-Search takes you straight to matching headings. Try `reading width` and use the arrow keys and Enter to open a result. Breadcrumbs and highlighted excerpts help you choose the right section.
+Open a standalone diagram or screenshot in a full-screen viewer. Read its caption, zoom and pan with the keyboard, mouse or touch, then press Escape to return to your place.
 
 Evidence levels: **automated** rows run in CI with their test tooling installed;
 **manual** rows are explicit review steps; **unavailable** rows are not claimed
