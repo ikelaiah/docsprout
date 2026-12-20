@@ -1,6 +1,6 @@
-# Qualification evidence for DocSprout v1.9.0
+# Qualification evidence for DocSprout v1.10.0
 
-Open a standalone diagram or screenshot in a full-screen viewer. Read its caption, zoom and pan with the keyboard, mouse or touch, then press Escape to return to your place.
+Run `docsprout audit --writing` for suggestions on vague links, generic image descriptions and long sections. Each warning points to the source line. Default checks stay unchanged.
 
 Evidence levels: **automated** rows run in CI with their test tooling installed;
 **manual** rows are explicit review steps; **unavailable** rows are not claimed

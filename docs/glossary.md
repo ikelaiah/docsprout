@@ -3,6 +3,8 @@
 You do not need to memorise these terms. Use this page when a guide contains an
 unfamiliar word.
 
+## A to H
+
 Admonition
 : A GitHub-style callout block such as `> [!NOTE]`. Supported labels are
   `[!NOTE]`, `[!TIP]`, `[!IMPORTANT]` and `[!WARNING]`.
@@ -13,7 +15,7 @@ Audit
 
 Audit code
 : A stable identifier for one audit finding: `DK001`–`DK005` are errors and
-  `DK101`–`DK104` are warnings. See [Audit your documentation](audit.md).
+  `DK101`–`DK104` are standard warnings. Optional writing checks use `DK105`–`DK107`. See [Audit your documentation](audit.md).
 
 Banner
 : One image shown as a full-width band at the top of the home-page hero, above
@@ -76,6 +78,8 @@ Hero
   opening summary, derived actions and optional banner artwork. DocSprout builds
   it from plain Markdown with no MDX or custom HTML.
 
+## I to R
+
 Immutable
 : Unable to change. A release tag should keep pointing to the same commit so old
   documentation remains historically accurate.
@@ -117,6 +121,8 @@ Repository
 Route
 : The output path of a built page, such as `guides/setup.html`. Two listed
   documents must not claim the same route.
+
+## S to W
 
 Schema version
 : The version number at the top of JSON configuration, written as

@@ -29,6 +29,22 @@ def _write_project(root: Path, pages: dict[str, str], *, layout_pages: list[str]
 
 
 class AuditTests(unittest.TestCase):
+    def test_writing_feedback_is_optional_and_ignores_code(self) -> None:
+        from docsprout.audit import audit_project
+
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            _write_project(root, {"index.md": (
+                "# Demo\n\n[Click here](https://example.org)\n![image](https://example.org/photo.png)\n"
+                "`[here](https://example.org)`\n\n## Details\n" + "word " * 501
+            )})
+            self.assertFalse(audit_project(root).findings)
+            issues = audit_project(root, writing=True).findings
+            self.assertEqual([(i.code, i.line) for i in issues], [("DK105", 3), ("DK106", 4), ("DK107", 7)])
+            with redirect_stdout(io.StringIO()):
+                self.assertEqual(main(["audit", "--root", str(root), "--writing", "--strict"]), 1)
+
+
     def test_intentionally_bad_fixture_exercises_every_audit_rule(self) -> None:
         from docsprout.audit import audit_project
 

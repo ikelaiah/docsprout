@@ -318,6 +318,7 @@ def main(argv: list[str] | None = None, *, prog: str = "docsprout") -> int:
         if name == "github-pages":
             command.add_argument("--update", action="store_true", help="Update only a recognised managed Pages workflow")
         if name == "audit":
+            command.add_argument("--writing", action="store_true", help="Suggest clearer links, image descriptions and section breaks")
             command.add_argument("--strict", action="store_true", help="Treat warnings as a failing audit")
             command.add_argument("--format", choices=("text", "json"), default="text", help="Output format (default: text)")
     args = parser.parse_args(argv)
@@ -345,7 +346,7 @@ def main(argv: list[str] | None = None, *, prog: str = "docsprout") -> int:
             if result.palette_note:
                 print(f"Note: {result.palette_note}")
         elif args.command == "audit":
-            result = audit_project(root)
+            result = audit_project(root, writing=args.writing)
             print(format_audit_json(result) if args.format == "json" else format_audit_text(result))
             return 1 if result.errors or (args.strict and result.warnings) else 0
         elif args.command == "serve":

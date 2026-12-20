@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 1.10.0
+
+### Added
+
+- Run `docsprout audit --writing` for suggestions on vague links, generic image descriptions and long sections. Each warning points to the source line. Default checks stay unchanged.
+
 ## 1.9.0
 
 ### Added
