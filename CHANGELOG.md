@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 1.8.0
+
+### Added
+
+- Search takes you straight to matching headings. Try `reading width` and use the arrow keys and Enter to open a result. Breadcrumbs and highlighted excerpts help you choose the right section.
+
 ## 1.7.0
 
 ### Added

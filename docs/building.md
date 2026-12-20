@@ -4,6 +4,13 @@
 `docsprout build` when you want the static files: a folder you can archive,
 upload to any static host, or inspect without the preview server.
 
+## Find a section
+
+Press `/` outside a text field and type `reading width`. The first result
+shows **Reading width**, the page it belongs to and a short excerpt.
+Use the arrow keys and Enter to jump to that heading. Escape closes the
+list and keeps your query. Search stays within the selected release.
+
 ## Preview while you write
 
 Run `docsprout serve` and open the [local preview](http://127.0.0.1:8000/).
@@ -56,7 +63,7 @@ readable while you fix the source.
 ## Ship a ZIP
 
 ```bash
-docsprout build --release 1.7.0 --offline-archive dist/docsprout-docs-1.7.0.zip
+docsprout build --release 1.8.0 --offline-archive dist/docsprout-docs-1.8.0.zip
 ```
 
 The release label used for an offline archive must start with a letter or

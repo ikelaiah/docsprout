@@ -433,7 +433,7 @@ def _build_site(
         rendered = render_markdown(source, lambda target: target, source_name=page_source_reference(page))
         anchors[_identity(page)] = {identifier for _, _, identifier in rendered.headings}
 
-    entries: list[dict[str, str]] = []
+    entries: list[dict[str, object]] = []
     for page, source in sources.items():
         current_source = page_source_reference(page)
         page_identity = _identity(page)
@@ -495,7 +495,10 @@ def _build_site(
         else:
             version_options = f'<option value="index.html">{html.escape(release)}</option>'
         path.write_text(_shell(body=rendered.html, headings=rendered.headings, page=page, config=config, current_route=current_route, version_options=version_options, banner=page_banner, logo=logo, release=release, custom_css=custom_css_route is not None), encoding="utf-8")
-        entries.append({"title": rendered.title, "section": page.section, "url": current_route, "text": rendered.text})
+        entry: dict[str, object] = {"title": rendered.title, "section": page.section, "url": current_route, "text": rendered.text}
+        if rendered.sections:
+            entry["sections"] = rendered.sections
+        entries.append(entry)
     (output / "search-index.json").write_text(json.dumps({"schema_version": 1, "entries": entries}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     (output / "release.json").write_text(json.dumps({"schema_version": 1, "release": release, "page_count": len(entries)}, indent=2) + "\n", encoding="utf-8")
     return BuildResult(

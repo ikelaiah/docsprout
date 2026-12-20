@@ -133,6 +133,17 @@ async function checkSearch(browser, baseUrl, assertClean) {
     await page.keyboard.press('/');
     assert.equal(await search.evaluate(element => document.activeElement === element), true, 'Slash focuses search');
     await search.focus();
+    for (const [query, target] of [
+      ['reading width', 'configuration.html#reading-width'],
+      ['footer links', 'configuration.html#footer-links'],
+      ['search is unavailable', 'troubleshooting.html#search-says-search-is-unavailable'],
+      ['generated route collision', 'troubleshooting.html#generated-route-collision'],
+    ]) {
+      await search.fill(query);
+      const best = results.locator('a').first();
+      await best.waitFor();
+      assert.equal(await best.evaluate(link => link.href), new URL(target, baseUrl).href, query);
+    }
     await search.fill('architecture');
     await results.getByRole('link', {name: /Architecture/}).first().waitFor();
     assert.equal(await search.getAttribute('aria-expanded'), 'true', 'Search announces its open state');
