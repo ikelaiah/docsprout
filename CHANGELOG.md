@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 1.11.0
+
+### Added
+
+- Extract your documentation ZIP and open `index.html` to search offline without a server. Print a page or save it as a PDF with wrapped code and tables, clearer page breaks and dark text on white.
+
 ## 1.10.0
 
 ### Added

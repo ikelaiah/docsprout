@@ -365,6 +365,8 @@ class BuildSiteTests(unittest.TestCase):
             )
             search = json.loads((root / "site" / "search-index.json").read_text(encoding="utf-8"))
             self.assertEqual(1, search["schema_version"])
+            offline = (root / "site/assets/search-data.js").read_text(encoding="utf-8")
+            self.assertEqual(search, json.loads(offline.removeprefix("document.currentScript.searchData=").rstrip(";\n")))
             self.assertEqual(["index.html", "guides/pascal.html"], [entry["url"] for entry in search["entries"]])
 
     def test_home_page_renders_a_splash_hero_with_derived_actions(self) -> None:

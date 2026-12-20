@@ -43,7 +43,7 @@ section, edit just the settings you want to change.
 ```
 
 Save the file and [preview your site](building.md#preview-while-you-write).
-The [single-version example](https://github.com/ikelaiah/docsprout/tree/v1.10.0/examples/single-version)
+The [single-version example](https://github.com/ikelaiah/docsprout/tree/v1.11.0/examples/single-version)
 also uses Paper. To add a logo or banner, follow the
 [customisation guide](configuration.md#changing-colours-logo-and-presentation).
 
@@ -103,7 +103,7 @@ hexadecimal values:
 Test custom colours in both Light and Dark mode. Links, selected navigation and
 keyboard focus must remain easy to see. A preset is safer when you are unsure.
 The maintained
-[minimal example](https://github.com/ikelaiah/docsprout/tree/v1.10.0/examples/minimal)
+[minimal example](https://github.com/ikelaiah/docsprout/tree/v1.11.0/examples/minimal)
 uses the exact teal values shown above; its built links, selected navigation
 and focus state use that accent.
 

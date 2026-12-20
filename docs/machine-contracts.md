@@ -91,7 +91,8 @@ platforms.
 
 ### `search-index.json`
 
-The browser search reads this file. Versioned shape:
+Hosted search reads this file. Local files use the same data packaged in
+`assets/search-data.js`. Versioned shape:
 
 ```json
 {

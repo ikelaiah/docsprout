@@ -371,6 +371,16 @@ summary{cursor:pointer}
 /* Print: navigation chrome off, article and footer in ink. */
 @media print{
   .skip-link,.reading-progress,.site-header,.sidebar,.mobile-nav,.toc,.inline-toc,.page-navigation,.hero-actions,.search-results,.copy-code{display:none}
+  :root{color-scheme:light;--dk-text:#000!important;--dk-muted:#333!important;--dk-code-text:#000!important;--dk-code-bg:#fff!important;--dk-bg:#fff!important;--dk-raised:#fff!important;--dk-surface:#fff!important}
+  .prose :is(h1,h2,h3,h4,h5,h6){break-after:avoid;line-height:1.2}
+  .prose :is(p,li){orphans:3;widows:3;color:#000}
+  .prose :is(figure,.figure-open,tr,.admonition){break-inside:avoid}
+  .prose img{max-height:80vh;object-fit:contain}
+  .prose :is(pre,pre code,code){white-space:pre-wrap;overflow-wrap:anywhere;color:#000!important;background:none!important}
+  .prose pre code{min-width:0}
+  .prose :is(pre,.table-scroll){overflow:visible;max-height:none}
+  .prose table{table-layout:fixed;min-width:0}
+  .prose :is(th,td){overflow-wrap:anywhere;white-space:normal}
   .site-footer,.site-footer a{color:#000}
   .hero::before,.hero::after{display:none}
   .hero{border-color:#999;background:none}
@@ -557,11 +567,25 @@ SITE_JS = r'''
     }
   }
   if(input&&results){
+    // Local pages cannot reliably fetch JSON. Load the sibling data script
+    // only for file URLs, keeping the normal HTTP request and error handling.
+    async function readIndex(){
+      if(searchIndexUrl.protocol==='file:'){
+        return new Promise((resolve,reject)=>{
+          const script=document.createElement('script');
+          script.src=new URL('assets/search-data.js',searchIndexUrl).href;
+          script.onload=()=>{resolve(script.searchData);script.remove()};
+          script.onerror=()=>{reject(new Error('Missing offline search data'));script.remove()};
+          document.head.append(script);
+        });
+      }
+      const response=await fetch(searchIndexUrl);
+      if(!response.ok)throw new Error('Search index request failed');
+      return response.json();
+    }
     async function loadSearch(){
       try{
-        const response=await fetch(searchIndexUrl);
-        if(!response.ok)throw new Error('Search index request failed');
-        const value=await response.json(),index=Array.isArray(value)?value:value?.entries;
+        const value=await readIndex(),index=Array.isArray(value)?value:value?.entries;
         if(!Array.isArray(index)||!index.every(entry=>entry&&['title','section','text','url'].every(field=>typeof entry[field]==='string'))){
           throw new Error('Invalid search index');
         }

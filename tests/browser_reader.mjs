@@ -7,7 +7,7 @@ import {createReadStream} from 'node:fs';
 import {mkdir, mkdtemp, realpath, rm, stat, writeFile} from 'node:fs/promises';
 import {createServer} from 'node:http';
 import path from 'node:path';
-import {fileURLToPath} from 'node:url';
+import {fileURLToPath, pathToFileURL} from 'node:url';
 import {chromium, firefox, webkit} from 'playwright';
 
 const repository = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -175,6 +175,16 @@ async function checkSearch(browser, baseUrl, assertClean) {
     await nestedResult.click();
     assert.equal(page.url(), new URL('architecture.html', baseUrl).href, 'Nested result remains in the prefixed site');
 
+    await page.waitForLoadState('networkidle');
+    await page.goto('about:blank');
+    await context.setOffline(true);
+    const local = pathToFileURL(path.join(siteDirectory, 'decisions', '0001-boundaries.html'));
+    await page.goto(local.href);
+    await search.fill('reading width');
+    const offline = results.locator('a').first();
+    await offline.waitFor({timeout: 5000});
+    await offline.click();
+    assert.equal(page.url(), new URL('../configuration.html#reading-width', local).href);
     await assertClean(errors, 'normal search');
     return 'keyboard dismissal, query retention, nested route and hosting prefix passed';
   } finally {
@@ -374,6 +384,8 @@ async function checkAccessibilityAndLayouts(browser, browserName, baseUrl, brows
     await context.clearCookies();
     await page.emulateMedia({media: 'print'});
     assert.equal(await page.locator('.toc').isVisible(), false, 'Print hides screen navigation');
+    assert.equal(await page.locator('main h2').first().evaluate(h => getComputedStyle(h).breakAfter), 'avoid');
+    assert.equal(await page.locator('main p').first().evaluate(p => getComputedStyle(p).color), 'rgb(0, 0, 0)');
     await assertClean(errors, `${browserName} layout matrix`);
     return 'accessible structure, focus order, disclosure and 32 responsive theme cases passed';
   } finally {
