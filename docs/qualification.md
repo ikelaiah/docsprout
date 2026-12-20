@@ -1,8 +1,6 @@
-# Qualification evidence for DocSprout v1.7.0
+# Qualification evidence for DocSprout v1.8.0
 
-DocSprout v1.7.0 adds live preview and a visual comparison of the four
-built-in styles. Every supported platform and Python version below runs through
-automated qualification on pull requests and releases.
+Search takes you straight to matching headings. Try `reading width` and use the arrow keys and Enter to open a result. Breadcrumbs and highlighted excerpts help you choose the right section.
 
 Evidence levels: **automated** rows run in CI with their test tooling installed;
 **manual** rows are explicit review steps; **unavailable** rows are not claimed

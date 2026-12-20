@@ -433,6 +433,27 @@ SITE_JS = r'''
     if(!terms.every(term=>(title+' '+section+' '+text).includes(term)))return Number.POSITIVE_INFINITY;
     return terms.reduce((score,term)=>score+(title===term?0:title.startsWith(term)?1:title.includes(term)?2:section.startsWith(term)?3:section.includes(term)?4:text.indexOf(term)/Math.max(text.length,1)+5),0);
   }
+  // Keep one result per page, preferring a precise destination when possible.
+  function bestMatch(page,terms){
+    const phrase=terms.join(' ');
+    function score(entry){
+      const title=entry.title.toLowerCase();
+      if(title===phrase)return 0;
+      if(title.startsWith(phrase))return 1;
+      if(title.includes(phrase))return 2;
+      if(entry.text.toLowerCase().includes(phrase))return 3;
+      return 4+rank(entry,terms);
+    }
+    let best={entry:page,score:score(page)};
+    for(const part of page.sections||[]){
+      const entry={...part,section:page.section+' › '+page.title,url:page.url+'#'+part.anchor};
+      const value=score(entry);
+      if(value<best.score || (value===best.score && value===3 && !best.entry.anchor)){
+        best={entry,score:value};
+      }
+    }
+    return best;
+  }
   function showSearch(){
     const query=input.value.trim().toLowerCase();
     if(!query){closeSearch();return}
@@ -441,14 +462,17 @@ SITE_JS = r'''
       searchMessage(searchState==='loading'?'Loading search…':'Search is unavailable. Reload to try again, or browse the navigation.');
       return;
     }
-    const terms=query.split(/\s+/),matches=entries.map(entry=>({entry,score:rank(entry,terms)})).filter(match=>Number.isFinite(match.score)).sort((left,right)=>left.score-right.score||left.entry.title.localeCompare(right.entry.title)).slice(0,8);
+    const terms=query.split(/\s+/),matches=entries.map(entry=>bestMatch(entry,terms)).filter(match=>Number.isFinite(match.score)).sort((left,right)=>left.score-right.score||left.entry.title.localeCompare(right.entry.title)).slice(0,8);
     if(!matches.length)searchMessage(`No pages match “${input.value.trim()}”.`);
     else{
       const count=document.createElement('p');count.className='search-count';count.textContent=`${matches.length} result${matches.length===1?'':'s'}`;
       results.replaceChildren(count,...matches.map(({entry})=>{
         const link=document.createElement('a');link.href=new URL(entry.url,searchIndexUrl).href;
         const title=document.createElement('strong');appendHighlights(title,entry.title,terms);
-        const summary=document.createElement('small');summary.textContent=`${entry.section} — `;const excerptText=excerpt(entry.text,terms[0]);const span=document.createElement('span');appendHighlights(span,excerptText,terms);summary.append(span);
+        const summary=document.createElement('small');summary.textContent=entry.section;
+        const body=entry.text.toLowerCase();
+        const match=body.includes(query)?query:terms.find(term=>body.includes(term));
+        const excerptText=excerpt(entry.text,match||query);const span=document.createElement('span');appendHighlights(span,excerptText,terms);span.style.display='block';summary.append(span);
         link.append(title,summary);return link;
       }));
     }
@@ -461,6 +485,12 @@ SITE_JS = r'''
         const value=await response.json(),index=Array.isArray(value)?value:value?.entries;
         if(!Array.isArray(index)||!index.every(entry=>entry&&['title','section','text','url'].every(field=>typeof entry[field]==='string'))){
           throw new Error('Invalid search index');
+        }
+        for(const entry of index){
+          if(entry.sections!==undefined && (!Array.isArray(entry.sections) ||
+            !entry.sections.every(part=>part && ['title','anchor','text'].every(key=>typeof part[key]==='string')))){
+            throw new Error('Invalid search sections');
+          }
         }
         entries=index;searchState='ready';
       }catch(_){searchState='error'}

@@ -495,7 +495,7 @@ def _build_site(
         else:
             version_options = f'<option value="index.html">{html.escape(release)}</option>'
         path.write_text(_shell(body=rendered.html, headings=rendered.headings, page=page, config=config, current_route=current_route, version_options=version_options, banner=page_banner, logo=logo, release=release, custom_css=custom_css_route is not None), encoding="utf-8")
-        entries.append({"title": rendered.title, "section": page.section, "url": current_route, "text": rendered.text})
+        entries.append({"title": rendered.title, "section": page.section, "url": current_route, "text": rendered.text, "sections": rendered.sections})
     (output / "search-index.json").write_text(json.dumps({"schema_version": 1, "entries": entries}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     (output / "release.json").write_text(json.dumps({"schema_version": 1, "release": release, "page_count": len(entries)}, indent=2) + "\n", encoding="utf-8")
     return BuildResult(

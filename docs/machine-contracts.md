@@ -107,6 +107,11 @@ The browser search reads this file. Versioned shape:
 }
 ```
 
+A page can also include a `sections` array. Each item has a `title`, an
+`anchor` without the leading hash and the section's plain `text`. Older
+indexes without this field still open the page. Search favours exact titles
+and headings, then phrases and individual terms.
+
 Each entry's `url` is relative to the directory containing `search-index.json`,
 including when the reader searches from a nested page. Historical builds keep
 one index inside each release directory, so results stay within that release.

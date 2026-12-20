@@ -73,6 +73,7 @@ class RenderedMarkdown:
     text: str
     # Zero-based source lines consumed by fenced code blocks, markers included.
     code_lines: frozenset[int] = frozenset()
+    sections: tuple[dict[str, str], ...] = ()
 
 
 def slugify(text: str) -> str:
@@ -209,6 +210,7 @@ def render_markdown(source: str, resolve_link: LinkResolver, *, source_name: str
     lines = source.splitlines()
     output: list[str] = []
     plain: list[str] = []
+    starts: list[int] = []
     headings: list[tuple[int, str, str]] = []
     paragraph: list[str] = []
     seen: set[str] = set()
@@ -344,6 +346,7 @@ def render_markdown(source: str, resolve_link: LinkResolver, *, source_name: str
                     suffix += 1
                 identifier = f"{identifier}-{suffix}"
             seen.add(identifier)
+            starts.append(len(plain))
             headings.append((level, text, identifier))
             output.append(f"<h{level} id=\"{identifier}\">{_inline(heading.group(2), resolve_link)}</h{level}>")
             plain.append(text)
@@ -430,6 +433,12 @@ def render_markdown(source: str, resolve_link: LinkResolver, *, source_name: str
         index += 1
     flush_paragraph()
     title = next((text for level, text, _ in headings if level == 1), "Documentation")
+    # Use the renderer's heading IDs, including suffixes on repeated headings.
+    sections = tuple(
+        {"title": text, "anchor": anchor, "text": " ".join(" ".join(plain[start + 1:end]).split())}
+        for (level, text, anchor), start, end in zip(headings, starts, starts[1:] + [len(plain)])
+        if level > 1
+    )
     return RenderedMarkdown(
-        "\n".join(output), title, tuple(headings), re.sub(r"\s+", " ", " ".join(plain)).strip(), frozenset(code_lines),
+        "\n".join(output), title, tuple(headings), re.sub(r"\s+", " ", " ".join(plain)).strip(), frozenset(code_lines), sections,
     )
