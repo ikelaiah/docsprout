@@ -51,7 +51,7 @@ The stable command names are `init`, `serve`, `check`, `audit`, `build`,
 
 | Command | Options |
 | --- | --- |
-| `build` | `--output`, `--release`, `--offline-archive` |
+| `build` | `--output`, `--release`, `--manual`, `--offline-archive` |
 | `build-all` | `--output` |
 | `serve` | `--host`, `--port` |
 | `audit` | `--writing`, `--strict`, `--format text\|json` |

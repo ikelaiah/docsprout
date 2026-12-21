@@ -54,6 +54,17 @@ Press Ctrl+P (Command+P on a Mac) to print the current page or save it as
 a PDF. Check the preview at your chosen paper size. The print layout wraps
 long commands and table cells and keeps headings with the text that follows.
 
+## Print a complete manual
+
+Run `docsprout build --manual`. Open `build/docs-site/manual.html` to read
+all chapters in menu order. Select a chapter in the contents or use your
+browser's Print command to save the whole book as a PDF.
+
+You can send the HTML file on its own. It embeds common local images, math
+fonts and styles. Remote images still need a connection. For downloads and
+other linked assets, share the full folder or combine `--manual` with
+`--offline-archive`. The path `manual.html` must be free.
+
 ## Rebuild safely
 
 Single-site builds prepare their files beside the output folder and replace it
@@ -72,7 +83,7 @@ readable while you fix the source.
 ## Ship a ZIP
 
 ```bash
-docsprout build --release 1.14.0 --offline-archive dist/docsprout-docs-1.14.0.zip
+docsprout build --release 1.15.0 --offline-archive dist/docsprout-docs-1.15.0.zip
 ```
 
 The release label used for an offline archive must start with a letter or

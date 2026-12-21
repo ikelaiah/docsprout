@@ -1,6 +1,6 @@
-# Qualification evidence for DocSprout v1.14.0
+# Qualification evidence for DocSprout v1.15.0
 
-Sketch a flowchart in a `diagram` fence. Use `->` for stages and `|` for branches. The generated SVG follows the theme, includes a text description and opens in the zoom viewer.
+Use `docsprout build --manual` to create `manual.html` alongside the site. The book includes a cover, linked contents, chapters in navigation order, local images and print styles. Open it in a browser to save a PDF.
 
 Evidence levels: **automated** rows run in CI with their test tooling installed;
 **manual** rows are explicit review steps; **unavailable** rows are not claimed
