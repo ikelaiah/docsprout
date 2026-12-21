@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 1.14.0
+
+### Added
+
+- Sketch a flowchart in a `diagram` fence. Use `->` for stages and `|` for branches. The generated SVG follows the theme, includes a text description and opens in the zoom viewer.
+
 ## 1.13.0
 
 ### Added

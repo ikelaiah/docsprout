@@ -69,6 +69,25 @@ Place a diagram on its own line with blank lines around it. Select it to
 enlarge it. Use **+** and **−** to zoom, arrow keys to pan, **0** to fit
 and Escape to return. Try the [build diagram](architecture.md#follow-one-build).
 
+## Draw a flowchart
+
+Use `->` for the next stage and `|` for parallel steps. The same text
+produces an accessible SVG in the site's colours. Select it to zoom.
+
+~~~markdown
+```diagram
+Markdown -> Check links | Render pages -> Publish
+```
+~~~
+
+```diagram
+Markdown -> Check links | Render pages -> Publish
+```
+
+Use 2–16 stages, up to four labels per stage and 64 characters per label.
+Put a single step between parallel stages. For arbitrary connections or
+cycles, embed your own SVG as an image.
+
 ## Blockquotes
 
 ```markdown
