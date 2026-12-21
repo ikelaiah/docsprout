@@ -728,7 +728,10 @@ SITE_JS = r'''
   let progressFrame;
   function updateProgress(){
     progressFrame=undefined;
-    header.classList.toggle('is-compact',window.scrollY>120);
+    // Collapsing the brand row changes scrollY on browsers with anchoring.
+    // Reopen closer to the top so the height change cannot toggle it back.
+    const threshold=header.classList.contains('is-compact')?32:120;
+    header.classList.toggle('is-compact',window.scrollY>threshold);
     const top=header.getBoundingClientRect().bottom,bounds=article.getBoundingClientRect();
     const bottom=pageNavigation?.getBoundingClientRect().top??bounds.bottom;
     const range=bottom-bounds.top-(window.innerHeight-top);
