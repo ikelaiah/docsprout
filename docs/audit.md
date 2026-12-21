@@ -12,6 +12,17 @@ configuration or navigation; use this guide for the audit rules and report
 formats. Audit is read-only: it never rewrites Markdown, navigation or
 configuration.
 
+## Open the dashboard
+
+Run `docsprout audit --report` and open `build/audit.html`. Start with
+errors, then review warnings. Each finding shows the file, line when
+available and a suggested fix. Run the command again to refresh the page
+on disk, then reload your browser.
+
+Add `--writing` for editorial suggestions. The report also lists unpublished
+filenames, so keep it private. It works offline and leaves your site's
+default output folder untouched.
+
 ## Read the report
 
 Errors describe public links, anchors or local assets that cannot work in the

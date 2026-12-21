@@ -5,7 +5,7 @@ installed from a built wheel or sdist, from a working directory outside the
 source tree. Every path used here is a fresh temporary directory, so a passing
 run is evidence that the package does not depend on repository-only files.
 
-    python qualification_installed.py --expected-version 1.15.0
+    python qualification_installed.py --expected-version 1.16.0
 
 The script is deliberately self-contained (stdlib only) so it can be copied or
 run from any location without importing anything from the repository.
@@ -32,6 +32,7 @@ from docsprout.github_pages import CANONICAL_WORKFLOW_RELATIVE_PATH, render_work
 
 EXPECTED_MODULES = (
     "archive", "assets", "audit", "build", "cli", "config", "discovery", "errors",
+    "diagrams", "manual", "report",
     "github_pages", "highlight", "layout_markdown", "markdown", "models", "preview", "safety", "versions",
 )
 
@@ -135,14 +136,16 @@ def qualify_new_project() -> None:
         check = require_run(root, "check")
         require("Documentation check passed: 1 section(s), 1 page(s)" in check, f"unexpected check output: {check}")
 
-        audit_output = require_run(root, "audit", "--format", "json")
+        audit_output = require_run(root, "audit", "--report", "--format", "json")
+        require((root / "build/audit.html").is_file(), "audit dashboard missing")
         report = json.loads(audit_output)
         require(report["schema_version"] == 1 and report["errors"] == 0 and report["warnings"] == 0 and report["pages"] == 1, f"unexpected audit report: {audit_output}")
 
-        build_output = require_run(root, "build", "--output", str(root / "site"))
+        build_output = require_run(root, "build", "--manual", "--output", str(root / "site"))
         require(f"Built 1 page(s) in {root / 'site'}" in build_output, f"unexpected build output: {build_output}")
         site = root / "site"
         for relative, marker in (
+            ("manual.html", "Back to contents"),
             ("index.html", "assets/katex/katex.min.js"),
             (".docsprout-site", "DocSprout generated output"),
             ("search-index.json", '"url": "index.html"'),

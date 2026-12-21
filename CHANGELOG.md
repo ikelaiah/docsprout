@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 1.16.0
+
+### Added
+
+- Run `docsprout audit --report` and open `build/audit.html` for errors, warnings, source locations, suggested fixes and unpublished filenames. Add `--writing` for optional editorial checks. Keep the report private.
+
 ## 1.15.0
 
 ### Added

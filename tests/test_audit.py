@@ -29,6 +29,30 @@ def _write_project(root: Path, pages: dict[str, str], *, layout_pages: list[str]
 
 
 class AuditTests(unittest.TestCase):
+    def test_local_report_preserves_json_and_refuses_unrelated_files(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            _write_project(root, {"index.md": "# Home\n[here](bad.md#<script>)", "hidden.md": "# Hidden"},
+                           layout_pages=["index.md"])
+            report = root / "build/audit.html"
+            args = ["audit", "--root", str(root), "--report", "--writing", "--format", "json"]
+            stream = io.StringIO()
+            with redirect_stdout(stream):
+                self.assertEqual(main(args), 1)
+            self.assertEqual(json.loads(stream.getvalue())["errors"], 1)
+            result = report.read_text(encoding="utf8")
+            self.assertIn("docs/index.md:2", result)
+            self.assertIn("hidden.md", result)
+            self.assertIn("DK105", result)
+            self.assertNotIn("<script>", result)
+            (root / "docs/index.md").write_text("# Fixed", encoding="utf8")
+            with redirect_stdout(io.StringIO()):
+                self.assertEqual(main(args), 0)
+                report.write_text("my notes", encoding="utf8")
+                self.assertEqual(main(args), 2)
+            self.assertEqual(report.read_text(encoding="utf8"), "my notes")
+
+
     def test_writing_feedback_is_optional_and_ignores_code(self) -> None:
         from docsprout.audit import audit_project
 

@@ -1,6 +1,6 @@
-# Qualification evidence for DocSprout v1.15.0
+# Qualification evidence for DocSprout v1.16.0
 
-Use `docsprout build --manual` to create `manual.html` alongside the site. The book includes a cover, linked contents, chapters in navigation order, local images and print styles. Open it in a browser to save a PDF.
+Run `docsprout audit --report` and open `build/audit.html` for errors, warnings, source locations, suggested fixes and unpublished filenames. Add `--writing` for optional editorial checks. Keep the report private.
 
 Evidence levels: **automated** rows run in CI with their test tooling installed;
 **manual** rows are explicit review steps; **unavailable** rows are not claimed

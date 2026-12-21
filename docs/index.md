@@ -16,6 +16,6 @@ Already have a README and guides? [Keep your existing files](existing-repository
 
 ## Share your site
 
-[Check links](audit.md), [publish to GitHub Pages](github-pages.md)
-or [export a ZIP](building.md#ship-a-zip).
+[Review the audit dashboard](audit.md#open-the-dashboard), [publish to GitHub Pages](github-pages.md)
+[export a ZIP](building.md#ship-a-zip) or [print a manual](building.md#print-a-complete-manual).
 For help, look up a [command](reference/commands.md) or an [error message](troubleshooting.md).
