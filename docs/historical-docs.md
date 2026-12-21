@@ -12,7 +12,8 @@ If you only want the latest documentation, you can skip this page and use the
 ## Switch versions
 
 Open a heading link and choose another release. DocSprout keeps the page
-path and heading ID when both exist. If the heading is missing, you land
+path and heading ID when both exist. A linked heading takes priority.
+Without a heading link, DocSprout uses the section at the top of the screen. If the heading is missing, you land
 at the start of the page. If the page is missing, search from the release
 home page. Renamed paths count as missing.
 
