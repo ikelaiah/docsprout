@@ -309,6 +309,7 @@ def main(argv: list[str] | None = None, *, prog: str = "docsprout") -> int:
         if name == "build":
             command.add_argument("--output", type=Path, help="Output directory (default: build/docs-site)")
             command.add_argument("--release", help="Display release (default: manifest current or preview)")
+            command.add_argument("--manual", action="store_true", help="Also create a printable manual.html")
             command.add_argument("--offline-archive", type=Path, help="Also write a deterministic offline ZIP")
         if name == "build-all":
             command.add_argument("--output", type=Path, help="Output directory (default: build/docs-site)")
@@ -331,7 +332,7 @@ def main(argv: list[str] | None = None, *, prog: str = "docsprout") -> int:
             if release is None and (root / "docs" / "versions.json").exists():
                 release = load_manifest(root).current
             output = args.output or root / "build" / "docs-site"
-            result = build_site(root=root, output=output, release=release or "preview")
+            result = build_site(root=root, output=output, release=release or "preview", manual=args.manual)
             if args.offline_archive:
                 write_offline_archive(output, args.offline_archive, release or "preview")
             print(f"Built {result.page_count} page(s) in {output}")

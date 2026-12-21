@@ -12,6 +12,7 @@ import shutil
 import unicodedata
 from urllib.parse import quote, urlsplit
 
+from .manual import write_manual
 from .assets import MATH_JS, MATH_JS_HASH, SITE_CSS, SITE_CSS_HASH, SITE_JS, SITE_JS_HASH
 from .config import load_config, page_source_path, page_source_reference
 from .errors import DocSproutError
@@ -381,19 +382,19 @@ def detect_route_collisions(pages: tuple[Page, ...], home: str | tuple[str, str]
 
 def build_site(
     *, root: Path, output: Path, release: str, versions: tuple[tuple[str, str], ...] = (),
-    require_listed_documents: bool = True,
+    require_listed_documents: bool = True, manual: bool = False,
 ) -> BuildResult:
     """Build one release. `root` is never used as an output location."""
     with staged_output(output) as staging:
         return _build_site(
             root=root, output=staging, release=release, versions=versions,
-            require_listed_documents=require_listed_documents,
+            require_listed_documents=require_listed_documents, manual=manual,
         )
 
 
 def _build_site(
     *, root: Path, output: Path, release: str, versions: tuple[tuple[str, str], ...],
-    require_listed_documents: bool,
+    require_listed_documents: bool, manual: bool,
 ) -> BuildResult:
     """Render into an unpublished staging directory."""
     root, output = root.resolve(), output.resolve()
@@ -401,6 +402,9 @@ def _build_site(
     home_identity = _home_identity(config)
     routes = {_identity(item): _route(item, home_identity, config.pages) for item in config.pages}
     detect_route_collisions(config.pages, home_identity)
+    if manual and any(path.casefold() == "manual.html" for path in routes.values()):
+        raise DocSproutError("manual.html is already a page. Rename it before using --manual.")
+    chapters: dict[str, tuple[str, str]] = {}
     prepare_output(output)
     assets = output / "assets"
     assets.mkdir()
@@ -483,6 +487,8 @@ def _build_site(
             url = _relative(current_route, routes[requested_identity])
             return url + (marker + fragment if marker else "")
         rendered = render_markdown(source, resolve, source_name=current_source)
+        if manual:
+            chapters[current_route] = (page.title, rendered.html)
         path = output / current_route
         path.parent.mkdir(parents=True, exist_ok=True)
         page_banner = banner if page_identity == home_identity and config.homepage.show_banner else None
@@ -499,6 +505,8 @@ def _build_site(
         if rendered.sections:
             entry["sections"] = rendered.sections
         entries.append(entry)
+    if manual:
+        write_manual(output, config, release, chapters, set(content_assets.values()))
     if versions:
         # Load only the selected release's routes, even when opened from disk.
         destinations = {routes[key]: sorted(ids) for key, ids in anchors.items()}

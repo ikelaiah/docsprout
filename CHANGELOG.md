@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 1.15.0
+
+### Added
+
+- Use `docsprout build --manual` to create `manual.html` alongside the site. The book includes a cover, linked contents, chapters in navigation order, local images and print styles. Open it in a browser to save a PDF.
+
 ## 1.14.0
 
 ### Added

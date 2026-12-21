@@ -10,7 +10,7 @@ Run `docsprout COMMAND --help` for the options of one command.
 | `docsprout check` | Validate a build without keeping the output. |
 | `docsprout audit` | [Find broken links](../audit.md) and missing images. |
 | `docsprout doctor` | Diagnose setup and release problems. |
-| `docsprout build` | Write the site to `build/docs-site`. |
+| `docsprout build` | Write the site to `build/docs-site`. Add `--manual` for a printable book. |
 | `docsprout github-pages` | Create a [publication workflow](../github-pages.md). |
 | `docsprout check-release` | Validate release references. |
 | `docsprout build-all` | Build [every listed release](../historical-docs.md) from Git. |
