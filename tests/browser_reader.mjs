@@ -54,7 +54,7 @@ async function buildSite() {
   const old = path.join(siteDirectory, 'older');
   await mkdir(path.join(old, 'assets'), {recursive:true});
   await writeFile(path.join(old, 'assets/routes.js'), 'document.currentScript.routes={"configuration.html":["reading-width"]};');
-  for (const name of ['index', 'configuration']) await writeFile(path.join(old, name + '.html'), '<p>Earlier guide</p>');
+  for (const name of ['index', 'configuration']) await writeFile(path.join(old, name + '.html'), '<!doctype html><title>Older</title><p>Earlier guide</p>');
 }
 
 async function serveSite() {
