@@ -209,6 +209,15 @@ async function checkSearch(browser, baseUrl, assertClean) {
     await offline.waitFor({timeout: 5000});
     await offline.click();
     assert.equal(page.url(), new URL('../configuration.html#reading-width', local).href);
+    await page.goto(new URL('../markdown-showcase.html', local).href);
+    const sample = page.locator('pre[data-file="hello.pas"]');
+    assert.equal(await sample.locator('.marked').count(), 2);
+    assert.equal(await sample.locator('code').textContent(), "program Hello;\nbegin\n  WriteLn('Hello');\nend.");
+    await page.locator('.flow button').click();
+    const graph = page.locator('dialog svg');
+    assert.equal(await graph.locator('rect').count(), 4);
+    assert.ok((await graph.boundingBox()).width > 100);
+    await page.keyboard.press('Escape');
     await assertClean(errors, 'normal search');
     return 'keyboard dismissal, query retention, nested route and hosting prefix passed';
   } finally {

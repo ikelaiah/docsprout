@@ -106,6 +106,15 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 .prose h6{font-size:.85rem;line-height:1.45;margin:1.6rem 0 .4rem;color:var(--dk-muted);letter-spacing:.05em;text-transform:uppercase}
 .prose p,.prose li,.prose dl{max-width:var(--dk-reading-width)}
 .prose img{max-width:100%;height:auto}
+.flow{margin:1.75rem 0;text-align:center}
+.flow .figure-open{margin:auto}
+.flow svg{display:block;margin:auto;max-width:100%;height:auto}
+:is(.flow,.image-viewer) svg rect{fill:var(--dk-surface);stroke:var(--dk-border);stroke-width:2}
+:is(.flow,.image-viewer) svg text{fill:var(--dk-text);font:600 15px var(--dk-font-mono);text-anchor:middle}
+:is(.flow,.image-viewer) svg path{fill:none;stroke:var(--dk-interactive);stroke-width:2}
+:is(.flow,.image-viewer) svg polygon{fill:var(--dk-interactive)}
+.image-viewer .canvas svg{margin:auto;flex:none;height:auto;align-self:center;user-select:none}
+@media print{.flow svg{max-height:80vh}}
 .figure-open{display:block;padding:0;border:0;background:transparent;cursor:zoom-in;max-width:100%}
 .figure-open img{display:block}
 .image-viewer{box-sizing:border-box;width:100%;height:100%;max-width:none;max-height:none;padding:1rem;border:0;background:var(--dk-bg);color:var(--dk-text)}
@@ -421,14 +430,18 @@ SITE_JS = r'''
       <button aria-label="Zoom in">+</button><button>Fit</button><button>Close</button>
       </nav><figure><div class="canvas" tabindex="0"><img alt="" draggable="false"></div>
       <figcaption></figcaption></figure>`;
-    const canvas=viewer.querySelector('.canvas'), image=viewer.querySelector('img');
+    const canvas=viewer.querySelector('.canvas');
+    const vector=source instanceof SVGSVGElement;
+    const image=vector?source.cloneNode(true):viewer.querySelector('img');
     const [minus,plus,fit,close]=viewer.querySelectorAll('button');
-    image.src=source.src;
-    viewer.querySelector('figcaption').textContent=source.alt;
+    if(vector)canvas.replaceChildren(image);
+    else image.src=source.src;
+    viewer.querySelector('figcaption').textContent=source.alt||source.getAttribute('aria-label');
     let scale=1;
     function zoom(value){
       scale=Math.min(5,Math.max(1,value));
-      const ratio=source.naturalWidth/source.naturalHeight || 1;
+      const box=source.viewBox?.baseVal;
+      const ratio=box?box.width/box.height:source.naturalWidth/source.naturalHeight || 1;
       image.style.width=Math.min(canvas.clientWidth,canvas.clientHeight*ratio)*scale+'px';
       viewer.querySelector('output').textContent=scale*100+'%';
       minus.disabled=scale===1;
@@ -470,11 +483,12 @@ SITE_JS = r'''
     close.focus();
   }
   if(window.HTMLDialogElement){
-    for(const image of document.querySelectorAll('.prose p > img:only-child')){
-      if(!image.alt.trim() || image.parentElement.textContent.trim() || image.closest('a'))continue;
+    for(const image of document.querySelectorAll('.prose p > img:only-child,.prose .flow > svg')){
+      const label=image.alt||image.getAttribute('aria-label');
+      if(!label?.trim() || (image.alt && image.parentElement.textContent.trim()) || image.closest('a'))continue;
       const button=document.createElement('button');
       button.className='figure-open';
-      button.setAttribute('aria-label','Enlarge image: '+image.alt);
+      button.setAttribute('aria-label','Enlarge image: '+label);
       button.onclick=()=>viewImage(image);
       image.replaceWith(button);
       button.append(image);

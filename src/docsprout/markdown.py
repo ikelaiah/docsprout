@@ -7,6 +7,7 @@ import html
 import re
 from collections.abc import Callable
 
+from .diagrams import render_diagram
 from .errors import DocSproutError
 from .highlight import highlight_code, supports_language
 
@@ -127,6 +128,8 @@ def _line_options(options: str, count: int, location: str) -> tuple[str, set[int
 
 def _code_block(code: list[str], language: str, options: str, location: str) -> str:
     tex = "\n".join(code)
+    if language == "diagram":
+        return render_diagram(tex, location)
     if language == "math":
         return f'<div class="math-display" data-tex="{html.escape(tex, quote=True)}"></div>'
     classes = f"language-{html.escape(language, quote=True)}"

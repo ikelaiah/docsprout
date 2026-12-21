@@ -1,6 +1,6 @@
-# Qualification evidence for DocSprout v1.13.0
+# Qualification evidence for DocSprout v1.14.0
 
-Label a code sample, show line numbers and highlight the lines that matter. Add ` {file=hello.pas numbers highlight=2-3}` after the fence language. Copy code keeps only the source.
+Sketch a flowchart in a `diagram` fence. Use `->` for stages and `|` for branches. The generated SVG follows the theme, includes a text description and opens in the zoom viewer.
 
 Evidence levels: **automated** rows run in CI with their test tooling installed;
 **manual** rows are explicit review steps; **unavailable** rows are not claimed
