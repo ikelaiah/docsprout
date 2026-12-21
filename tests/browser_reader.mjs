@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import {spawn, spawnSync} from 'node:child_process';
 import {once} from 'node:events';
 import {createReadStream} from 'node:fs';
-import {mkdir, mkdtemp, realpath, rm, stat, writeFile} from 'node:fs/promises';
+import {mkdir, mkdtemp, readFile, realpath, rm, stat, writeFile} from 'node:fs/promises';
 import {createServer} from 'node:http';
 import path from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
@@ -45,6 +45,16 @@ async function buildSite() {
   if (result.error) throw new Error(`Site build failed: ${result.error.message}\n${output}`);
   if (result.status !== 0) throw new Error(`Site build exited with ${result.status}:\n${output}`);
   if (result.stdout) process.stdout.write(result.stdout);
+  // Exercise release switching without requiring Git history in browser CI.
+  const source = await readFile(path.join(siteDirectory, 'configuration.html'), 'utf8');
+  const picker = '<select id="version-select" data-route="configuration.html">' +
+    '<option selected value="index.html">Current</option>' +
+    '<option value="older/index.html">Older</option></select>';
+  await writeFile(path.join(siteDirectory, 'switch.html'), source.replace('<body>', '<body>' + picker));
+  const old = path.join(siteDirectory, 'older');
+  await mkdir(path.join(old, 'assets'), {recursive:true});
+  await writeFile(path.join(old, 'assets/routes.js'), 'document.currentScript.routes={"configuration.html":["reading-width"]};');
+  for (const name of ['index', 'configuration']) await writeFile(path.join(old, name + '.html'), '<p>Earlier guide</p>');
 }
 
 async function serveSite() {
@@ -175,6 +185,15 @@ async function checkSearch(browser, baseUrl, assertClean) {
     await nestedResult.click();
     assert.equal(page.url(), new URL('architecture.html', baseUrl).href, 'Nested result remains in the prefixed site');
 
+    for (const [route, expected] of [
+      ['configuration.html', 'configuration.html#reading-width'],
+      ['removed.html', 'index.html?missing=page'],
+    ]) {
+      await page.goto(new URL('switch.html#reading-width', baseUrl).href);
+      await page.locator('#version-select').evaluate((select, value) => { select.dataset.route=value; }, route);
+      await page.selectOption('#version-select', 'older/index.html');
+      await page.waitForURL(new URL('older/'+expected, baseUrl).href);
+    }
     await page.waitForLoadState('networkidle');
     await page.goto('about:blank');
     // WebKit's offline mode can block file: itself. Reject network access

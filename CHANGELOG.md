@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 1.12.0
+
+### Added
+
+- Choose another release to keep reading the same page and section. If the destination is missing, a short message explains where you landed. Works offline too.
+
 ## 1.11.1
 
 ### Changed

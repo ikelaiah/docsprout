@@ -1,6 +1,6 @@
-# Qualification evidence for DocSprout v1.11.1
+# Qualification evidence for DocSprout v1.12.0
 
-The manual now has 15 task-focused pages. Start with three commands, look up a setting or find a fix. Contributor notes and historical migration details remain in the repository.
+Choose another release to keep reading the same page and section. If the destination is missing, a short message explains where you landed. Works offline too.
 
 Evidence levels: **automated** rows run in CI with their test tooling installed;
 **manual** rows are explicit review steps; **unavailable** rows are not claimed
