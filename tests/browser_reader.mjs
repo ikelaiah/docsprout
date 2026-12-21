@@ -348,6 +348,9 @@ async function checkAccessibilityAndLayouts(browser, browserName, baseUrl, brows
       await page.setViewportSize({width, height: 1000});
       for (const theme of ['classic', 'paper', 'e-ink', 'glassmorphic']) {
         for (const mode of ['light', 'dark']) {
+          // Start each layout with a fresh scroll anchor. Reusing a scrolled
+          // document through 32 reflows causes Firefox to disable anchoring.
+          await page.goto(new URL('architecture.html', baseUrl).href);
           await page.emulateMedia({colorScheme: mode});
           if (width <= 768) {
             assert.equal(await display.getAttribute('aria-expanded'), 'false');
