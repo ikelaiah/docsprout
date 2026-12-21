@@ -126,7 +126,9 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps ${{ matrix.browser }}
       - name: Run browser reader checks
+        shell: bash
         run: |
+          set -o pipefail
           mkdir -p build/reader-artifacts
           npm run test:browser -- --browser=${{ matrix.browser }} 2>&1 | tee build/reader-artifacts/console.log
         env:
