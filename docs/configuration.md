@@ -288,7 +288,7 @@ Choose:
 
 Omit this setting to keep `comfortable`.
 The maintained minimal example uses `compact`, this DocSprout site uses the
-omitted `comfortable` default, and the [visual fixture](visual-fixtures.md)
+omitted `comfortable` default, and the [visual fixture](https://github.com/ikelaiah/docsprout/blob/main/docs/visual-fixtures.md)
 uses `wide` for tables and code.
 
 ## Footer links
@@ -309,7 +309,7 @@ You can add a short footer and a few useful links inside `docs/docsprout.json`:
 ```
 
 Link URLs must begin with `https://` or `http://`. DocSprout safely escapes the
-visible text. The [DocSprout site itself](customisation.md#before-and-after-project-identity)
+visible text. The [DocSprout site itself](https://github.com/ikelaiah/docsprout/blob/main/docs/customisation.md#before-and-after-project-identity)
 is the maintained example: its footer text and `Project` link appear together
 at the bottom of every generated page.
 
@@ -347,7 +347,7 @@ Each card needs a non-empty `title` and `description`. An empty
 | `introduction` | `true` | Keeps the first paragraph after the H1 heading. |
 | `release_context` | `false` | Shows the release pill inside the home-page hero. |
 
-Start from a complete example in [Customize the home page](homepage-recipes.md).
+Start from a complete example in [Customize the home page](https://github.com/ikelaiah/docsprout/blob/main/docs/homepage-recipes.md).
 
 ### Add a home-page banner
 
@@ -375,7 +375,7 @@ DocSprout copies the image into the built site and renders it at the content
 width, keeping its proportions and capping it at `10rem` tall with
 `object-fit: cover`, so wide artwork works best and important details should
 stay centred. The maintained
-[visual fixture](visual-fixtures.md) uses a 1200×240 SVG. To keep the setting
+[visual fixture](https://github.com/ikelaiah/docsprout/blob/main/docs/visual-fixtures.md) uses a 1200×240 SVG. To keep the setting
 but hide the image, set `homepage.sections.banner` to `false`.
 
 ## Changing colours, logo and presentation
@@ -399,9 +399,9 @@ Customise in this order:
 
 1. Colours, visual style, logo, footer and banner — this page and
    [Themes](themes.md).
-2. [Sections and identity](customisation.md): navigation groups, project
+2. [Sections and identity](https://github.com/ikelaiah/docsprout/blob/main/docs/customisation.md): navigation groups, project
    attribution and the header mark.
-3. [Customize the home page](homepage-recipes.md): cards, introduction and
+3. [Customize the home page](https://github.com/ikelaiah/docsprout/blob/main/docs/homepage-recipes.md): cards, introduction and
    release label.
 4. [Custom CSS](custom-css.md): only when the documented options are
    exhausted.
@@ -411,4 +411,4 @@ Customise in this order:
 Do not add `docs/versions.json` for a local preview or a single-version site.
 Add it only when you decide to preserve documentation for older releases. The
 [GitHub Pages guide](github-pages.md) helps you choose, and the
-[glossary](glossary.md) explains terms such as tag, source ref and immutable.
+[glossary](https://github.com/ikelaiah/docsprout/blob/main/docs/glossary.md) explains terms such as tag, source ref and immutable.

@@ -18,7 +18,7 @@ Run both commands from the repository's top-level folder—the one that contains
 `README.md` or `.git/`:
 
 ```bash
-python -m pip install "https://github.com/ikelaiah/docsprout/archive/refs/tags/v1.11.0.zip"
+python -m pip install "https://github.com/ikelaiah/docsprout/archive/refs/tags/v1.11.1.zip"
 docsprout init
 ```
 
@@ -93,8 +93,8 @@ see your edits and fix a failed build.
 - Add, reorder or rename pages in `docs/layout.json` —
   [Configuration](configuration.md).
 - Set the project name, colours, style and logo in `docs/docsprout.json` —
-  [Themes](themes.md) and [sections and identity](customisation.md).
-- Add richer Markdown — [Authoring recipes](authoring-recipes.md).
+  [Themes](themes.md) and [sections and identity](https://github.com/ikelaiah/docsprout/blob/main/docs/customisation.md).
+- Add richer Markdown — [Authoring recipes](https://github.com/ikelaiah/docsprout/blob/main/docs/authoring-recipes.md).
 - Keep older releases — [Historical documentation](historical-docs.md).
 
 ## Adopting from an old local builder
@@ -109,4 +109,4 @@ compare the output, and only then remove the old machinery. The
 - Publish with the recommended path:
   [GitHub Pages in one command](github-pages.md#github-pages-in-one-command).
 - Add the same gates to your pipeline:
-  [Checks in CI and CD](ci-cd.md).
+  [Checks in CI and CD](https://github.com/ikelaiah/docsprout/blob/main/docs/ci-cd.md).

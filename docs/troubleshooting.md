@@ -203,7 +203,7 @@ includes `current` with unique releases and source refs. Compare it with
 
 `docs/versions.json` names a tag that is not present locally. Create and push
 the tag, or correct `source_ref`. See the
-[pre-publish checklist](pre-publish-checklist.md).
+[pre-publish checklist](https://github.com/ikelaiah/docsprout/blob/main/docs/pre-publish-checklist.md).
 
 ### `current release ... does not match HEAD`
 
@@ -237,5 +237,5 @@ Markdown. See [Your first DocSprout site](beginners-guide.md).
 
 - [Configuration](configuration.md)
 - [GitHub Pages](github-pages.md)
-- [Pre-publish checklist](pre-publish-checklist.md)
+- [Pre-publish checklist](https://github.com/ikelaiah/docsprout/blob/main/docs/pre-publish-checklist.md)
 - [Migration](migration.md)

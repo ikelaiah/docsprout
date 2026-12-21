@@ -163,7 +163,7 @@ async function checkSearch(browser, baseUrl, assertClean) {
     await page.keyboard.press('Escape');
     assert.equal(await results.isVisible(), false);
 
-    await page.goto(new URL('decisions/0001-boundaries.html', baseUrl).href, {waitUntil: 'domcontentloaded'});
+    await page.goto(new URL('reference/commands.html', baseUrl).href, {waitUntil: 'domcontentloaded'});
     await page.getByRole('searchbox', {name: 'Search documentation, commands, and versions'}).fill('architecture');
     const nestedResult = page.locator('#search-results').getByRole('link', {name: /Architecture/}).first();
     await nestedResult.waitFor();
@@ -183,7 +183,7 @@ async function checkSearch(browser, baseUrl, assertClean) {
       errors.push(route.request().url());
       return route.abort();
     });
-    const local = pathToFileURL(path.join(siteDirectory, 'decisions', '0001-boundaries.html'));
+    const local = pathToFileURL(path.join(siteDirectory, 'reference', 'commands.html'));
     await page.goto(local.href);
     await search.fill('reading width');
     const offline = results.locator('a').first();

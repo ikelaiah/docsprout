@@ -1,6 +1,6 @@
-# Qualification evidence for DocSprout v1.11.0
+# Qualification evidence for DocSprout v1.11.1
 
-Extract your documentation ZIP and open `index.html` to search offline without a server. Print a page or save it as a PDF with wrapped code and tables, clearer page breaks and dark text on white.
+The manual now has 15 task-focused pages. Start with three commands, look up a setting or find a fix. Contributor notes and historical migration details remain in the repository.
 
 Evidence levels: **automated** rows run in CI with their test tooling installed;
 **manual** rows are explicit review steps; **unavailable** rows are not claimed
@@ -424,7 +424,7 @@ site configuration; no schema, route or token value changes:
   same validated navigation model; projects with both files fail explicitly.
   Tests cover the home page, root README, groups, expansion, escaping, unlisted
   policy, malformed lines, `init`, normal builds and historical builds.
-- **Maintained site migration**: DocSprout's 41-page layout is now Markdown.
+- **Maintained site migration**: DocSprout's site layout is now Markdown.
   Documentation tests check its page order, section membership, home page and
   Quickstart expansion; `check` and strict audit run on this format in CI.
 

@@ -127,3 +127,11 @@ Release branches are named `dev/vX.Y.Z`. Tags are annotated and never moved
 after publication. The maintainer opens the release PR against `main`, waits
 for all required CI, merges only a green candidate, then tags the merge commit
 and publishes the GitHub Release.
+
+## Contributor references
+
+The user guide lists only pages in [the layout](docs/layout.md).
+Keep [implementation details](docs/implementation.md), [decisions](docs/decisions/),
+[qualification](docs/qualification.md), [visual checks](docs/visual-fixtures.md),
+[automation contracts](docs/machine-contracts.md) and the
+[release checklist](docs/pre-publish-checklist.md) here for contributors.
