@@ -34,7 +34,7 @@ docsprout audit --format json
 
 The JSON report is a versioned machine contract: it begins with
 `"schema_version": 1` and then reports `pages`, `errors`, `warnings` and the
-ordered `findings` array. See [Machine-readable contracts](machine-contracts.md).
+ordered `findings` array. See [Machine-readable contracts](https://github.com/ikelaiah/docsprout/blob/main/docs/machine-contracts.md).
 
 ## Review your writing
 

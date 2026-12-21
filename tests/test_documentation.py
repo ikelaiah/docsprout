@@ -51,25 +51,13 @@ class DocumentationUsabilityTests(unittest.TestCase):
             return found
 
         self.assertEqual("Start here", sections[0]["title"])
-        self.assertEqual(
-            [
-                "index.md", "beginners-guide.md", "existing-repository.md", "building.md",
-                "writing-great-docs.md", "markdown-showcase.md", "glossary.md", "troubleshooting.md",
-            ],
-            _leaf_paths(sections[0]["pages"]),
-        )
-        self.assertEqual(["Start here", "Build your site", "Publish", "Maintainer reference"], [section["title"] for section in sections])
-        self.assertGreater(
-            next(index for index, section in enumerate(sections) if section["title"] == "Maintainer reference"),
-            next(index for index, section in enumerate(sections) if section["title"] == "Publish"),
-        )
-        by_title = {section["title"]: _leaf_paths(section["pages"]) for section in sections}
-        self.assertIn("architecture.md", by_title["Maintainer reference"])
-        self.assertIn("decisions/0012-brand-hero-and-proven-contrast.md", by_title["Maintainer reference"])
-        start_groups = [entry["title"] for entry in sections[0]["pages"] if "pages" in entry]
-        self.assertIn("Quickstart", start_groups)
-        self.assertIn("Writing documentation", start_groups)
-        self.assertTrue(next(entry for entry in sections[0]["pages"] if entry["title"] == "Quickstart")["expanded"])
+        self.assertEqual(["Start here", "Build your site", "Publish", "Reference"],
+                         [section["title"] for section in sections])
+        pages = [path for section in sections for path in _leaf_paths(section["pages"])]
+        self.assertEqual(["index.md", "beginners-guide.md", "existing-repository.md"], pages[:3])
+        self.assertLessEqual(len(pages), 15)
+        self.assertIn("reference/commands.md", pages)
+        self.assertFalse(any(path.startswith("decisions/") for path in pages))
 
     def test_recommended_layouts_use_the_explicit_modern_contract(self) -> None:
         layouts = {
@@ -93,13 +81,13 @@ class DocumentationUsabilityTests(unittest.TestCase):
     def test_release_metadata_and_version_manifest_agree(self) -> None:
         manifest = json.loads((self.root / "docs" / "versions.json").read_text(encoding="utf-8"))
 
-        self.assertEqual("1.11.0", __version__)
+        self.assertEqual("1.11.1", __version__)
         self.assertEqual(__version__, manifest["current"])
         self.assertEqual(f"v{__version__}", manifest["versions"][0]["source_ref"])
 
         pyproject = (self.root / "pyproject.toml").read_text(encoding="utf-8")
         self.assertIn('name = "docsprout"', pyproject)
-        self.assertIn('version = "1.11.0"', pyproject)
+        self.assertIn('version = "1.11.1"', pyproject)
         self.assertIn('license = "MIT"', pyproject)
         self.assertIn('name = "DocSprout contributors"', pyproject)
         self.assertNotIn('Development Status :: 3 - Alpha', pyproject)
@@ -121,19 +109,18 @@ class DocumentationUsabilityTests(unittest.TestCase):
         self.assertIn("Linux, Windows and macOS", introduction)
         self.assertNotIn("The v0.17 and v0.18 matrices", introduction)
 
-    def test_writing_guide_is_language_neutral_and_result_focused(self) -> None:
-        guide = (self.root / "docs" / "writing-great-docs.md").read_text(encoding="utf-8")
-        words = " ".join(guide.split())
-
-        self.assertIn("Pascal, Python, JavaScript or something else", words)
-        self.assertIn("This page helps **[person]** to **[result]**", guide)
-        self.assertIn("Show what success looks like", guide)
+    def test_quick_start_is_short_and_runnable(self) -> None:
+        guide = (self.root / "docs/beginners-guide.md").read_text(encoding="utf-8")
+        self.assertLess(len(guide.split()), 700)
+        commands = guide.split("```bash\n", 1)[1].split("```")[0].splitlines()
+        self.assertEqual(3, len(commands))
+        self.assertEqual(["docsprout init", "docsprout serve"], commands[1:])
 
     def test_beginner_add_page_guidance_preserves_the_existing_home_entry(self) -> None:
         beginner = (self.root / "docs" / "beginners-guide.md").read_text(encoding="utf-8")
         configuration = (self.root / "docs" / "configuration.md").read_text(encoding="utf-8")
 
-        add_page_section = beginner.split("## 5. Add one useful page", 1)[1].split("## 6.", 1)[0]
+        add_page_section = beginner.split("## Add a page", 1)[1].split("## Make it yours", 1)[0]
         example = add_page_section.split("```json\n", 1)[1].split("\n```", 1)[0]
         layout = json.loads(example)
         self.assertEqual({"path": "README.md", "source": "root"}, layout["home"])
@@ -194,7 +181,7 @@ class DocumentationUsabilityTests(unittest.TestCase):
         self.assertEqual("docs/assets/visual-fixture-banner.svg", config["banner"]["path"])
         fixture_root = self.root / "examples" / "visual-fixtures"
         self.assertTrue((fixture_root / config["banner"]["path"]).is_file())
-        self.assertIn("[visual fixture](visual-fixtures.md)", themes)
+        self.assertIn("[visual fixture](https://github.com/ikelaiah/docsprout/blob/main/docs/visual-fixtures.md)", themes)
         self.assertIn("visual-fixture-banner.svg", fixtures)
         self.assertIn("1200×240", fixtures)
 
@@ -305,7 +292,7 @@ class DocumentationUsabilityTests(unittest.TestCase):
         self.assertIn("wheel", qualification)
         self.assertIn("sdist", qualification)
         self.assertIn("## Manual browser/keyboard matrix", qualification)
-        self.assertIn("# Qualification evidence for DocSprout v1.11.0", qualification)
+        self.assertIn("# Qualification evidence for DocSprout v1.11.1", qualification)
         self.assertIn("Playwright reader checks run in CI", qualification)
         self.assertIn("ruff check", qualification)
         self.assertIn("ruff check .", ci)
@@ -326,7 +313,6 @@ class DocumentationUsabilityTests(unittest.TestCase):
     def test_v1_five_promises_and_contract_are_explicit(self) -> None:
         readme = (self.root / "README.md").read_text(encoding="utf-8")
         roadmap = (self.root / "ROADMAP.md").read_text(encoding="utf-8")
-        architecture = (self.root / "docs" / "architecture.md").read_text(encoding="utf-8")
         machine = (self.root / "docs" / "machine-contracts.md").read_text(encoding="utf-8")
         qualification = (self.root / "docs" / "qualification.md").read_text(encoding="utf-8")
         contributing = (self.root / "CONTRIBUTING.md").read_text(encoding="utf-8")
@@ -340,7 +326,7 @@ class DocumentationUsabilityTests(unittest.TestCase):
                 self.assertIn(promise, readme + roadmap + qualification)
         self.assertIn("## v1.0 — Stable Contract", roadmap)
         self.assertIn("Release branches", contributing)
-        self.assertIn("Compatibility policy", architecture)
+        self.assertIn("Compatibility policy", (self.root / "docs/implementation.md").read_text(encoding="utf-8"))
         self.assertIn("Schema-version-1 configuration", machine)
         self.assertIn("1.x compatibility policy", machine)
         self.assertIn("0010", decision)
@@ -358,7 +344,7 @@ class DocumentationUsabilityTests(unittest.TestCase):
         guide = (self.root / "docs" / "building.md").read_text(encoding="utf-8")
         readme = (self.root / "README.md").read_text(encoding="utf-8")
 
-        self.assertIn("docsprout build --release 1.11.0 --offline-archive", guide)
+        self.assertIn("docsprout build --release 1.11.1 --offline-archive", guide)
         historical = (self.root / "docs" / "building.md").read_text(encoding="utf-8")
         self.assertIn("the previous complete site remains available", " ".join(historical.split()))
         self.assertIn("`--root <folder>`", guide)
@@ -422,7 +408,7 @@ class DocumentationUsabilityTests(unittest.TestCase):
         )
 
         self.assertIn("custom-css.md", pages)
-        self.assertIn("machine-contracts.md", pages)
+        self.assertNotIn("machine-contracts.md", pages)
         self.assertEqual("docs/assets/custom.css", fixture_config["theme"]["custom_css"])
         self.assertTrue((self.root / "examples" / "visual-fixtures" / "docs" / "assets" / "custom.css").is_file())
         self.assertIn("--dk-accent", custom_css)
@@ -435,7 +421,7 @@ class DocumentationUsabilityTests(unittest.TestCase):
         self.assertIn("stable customisation contract", machine)
 
     def test_migration_guide_covers_every_release_through_v018_and_the_1x_checklist(self) -> None:
-        migration = (self.root / "docs" / "migration.md").read_text(encoding="utf-8")
+        migration = (self.root / "docs" / "migration-history.md").read_text(encoding="utf-8")
 
         for release in ("v0.1.0", "v0.2.0", "v0.3.0", "v0.4.0", "v0.5.0", "v0.6.0", "v0.7.0",
                         "v0.8.0", "v0.9.0", "v0.10.0", "v0.11.0", "v0.12.0", "v0.13.0", "v0.14.0",
@@ -475,7 +461,7 @@ class DocumentationUsabilityTests(unittest.TestCase):
         for example in (
             "> An ordinary quotation.",
             "> A second paragraph in the same quotation.",
-            "Use ~~deleted words~~ sparingly.",
+            "~~deleted~~",
             "`![mark](assets/docsprout-mark.svg)`",
             "`[Build](building.md)`",
             "`**bold**`",

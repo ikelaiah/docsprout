@@ -1,140 +1,38 @@
 # Your first DocSprout site
 
-In about 10 minutes you'll turn a project folder into a site you can read on
-your computer. Steps 1–3 get the preview running. Continue with step 4 to edit
-the home page and see a new guide appear in the navigation.
+Open a terminal in your project folder. You need Python 3.10–3.14 and
+internet access for installation.
 
-## Before you begin
-
-You need:
-
-- Python 3.10–3.14 (the qualified stable range; Python 3.15 is not supported
-  yet);
-- an internet connection for installation;
-- a code project, even a tiny practice project;
-- a terminal and a text editor.
-
-You do **not** need Git, a GitHub account, a web server or Pascal knowledge for
-this guide. When this page says “project folder”, it means the top-level folder
-that normally contains `README.md` or `src/`.
-
-## 1. Install DocSprout
-
-Open a terminal in your project folder and run:
+## Start the preview
 
 ```bash
-python -m pip install "https://github.com/ikelaiah/docsprout/archive/refs/tags/v1.11.0.zip"
-```
-
-Then check that the command is available:
-
-```bash
-docsprout --help
-```
-
-You should see a list of commands such as `build`, `check`, `init` and `serve`.
-
-> [!NOTE] If your terminal says `docsprout` was not found, close and reopen the
-> terminal. You can also run `python -m docsprout --help`.
-
-## 2. Adopt the Markdown you already have
-
-Run this from the same project folder:
-
-```bash
+python -m pip install "https://github.com/ikelaiah/docsprout/archive/refs/tags/v1.11.1.zip"
 docsprout init
-```
-
-You should see a message beginning with `Initialised`. The command detects a
-root `README.md`, Markdown inside `docs/`, Git/GitHub details, and common
-ancillary Markdown. It never rewrites, moves or copies existing Markdown. It
-creates only missing DocSprout configuration:
-
-```text
-docs/
-├── docsprout.json   # project name and colours
-├── layout.json      # pages and navigation order
-└── index.md         # only when there was no README or docs page
-```
-
-By default, DocSprout publishes only `README.md` and `docs/**/*.md`. It tells you
-about `CHANGELOG.md`, `CONTRIBUTING.md`, `SECURITY.md` and
-`CODE_OF_CONDUCT.md`, but leaves them private until you choose to add them.
-The repository-root `README.md` uses `"source": "root"`; `docs/README.md`
-uses the default docs source. Both can be listed and build to distinct pages.
-Other Markdown you want to publish should live under `docs/`.
-
-## 3. See the site now
-
-Run:
-
-```bash
 docsprout serve
 ```
 
-When the terminal prints `Serving documentation at`, open the
-[local preview](http://127.0.0.1:8000/). Your project name appears in the
-header. On a phone, tap **Browse documentation** to see the pages.
+Open [your site](http://127.0.0.1:8000/). Keep the terminal open.
 
-You can stop here with `Ctrl+C`. To try the edits below, leave the preview
-running. Save a change and the [preview updates automatically](building.md#preview-while-you-write).
-If you see an error, fix the source file and save again.
+`init` uses your README and existing Markdown under `docs/`. If you have
+neither, it creates `docs/index.md`. Open the home page in your editor,
+change a sentence and save. The browser refreshes and keeps your place.
 
-## 4. Make the site yours
+## Add a page
 
-If `init` created `docs/index.md`, open it and replace its text with something
-small. Otherwise edit the existing `README.md` or a page under `docs/`:
-
-```markdown
-# Star Mapper
-
-Star Mapper turns telescope readings into a searchable sky map.
-
-## Start here
-
-Read the quick start to make your first map.
-```
-
-The first `#` is the page title. A line beginning with `##` is a section title.
-That is enough Markdown to begin.
-
-Next, open `docs/docsprout.json`. `init` has already inferred safe metadata where
-it could, including a GitHub repository URL. Change the project name and
-description if needed. Leave `schema_version` unchanged; it is the
-configuration format version, and every current file uses `1`:
-
-```json
-{
-  "schema_version": 1,
-  "project": {
-    "name": "Star Mapper",
-    "description": "Make a searchable map from telescope readings."
-  },
-  "theme": {
-    "accent": "#0f766e",
-    "accent_secondary": "#0891b2"
-  }
-}
-```
-
-## 5. Add one useful page
-
-Think of the first thing a new user wants to achieve. Create
-`docs/quick-start.md` and show that one task:
+Create `docs/quick-start.md` with this text.
 
 ```markdown
 # Quick start
 
-Install Star Mapper, then run `star-mapper import first-light.csv`.
-
-You should see `Created sky-map.html`.
+Run the sample project.
 ```
 
-Open `docs/layout.json`. It is now maintainer-owned: DocSprout never silently
-adds Markdown, reorders sections, renames entries or removes pages after this
-file exists. For the root-README project from step 2, keep `home` as it is
-and add `quick-start.md` after the Overview page. The complete layout then
-looks like this:
+Open `docs/layout.json`. Keep the existing home page and add
+`{"title": "Quick start", "path": "quick-start.md"}` to the relevant
+`pages` array. Put a comma between entries.
+
+The repository-root `README.md` uses `"source": "root"`. Here is a complete
+example for a project with just that README and your new page.
 
 ```json
 {
@@ -168,90 +66,23 @@ selects that document as its home page:
 }
 ```
 
-### Editing cheat sheet
 
-With the default JSON layout created by `init`, each change below is a file
-edit, not a command. For a shorter navigation outline as your site grows, see
-[Authoring navigation in `layout.md`](configuration.md#authoring-navigation-in-layoutmd).
+## Make it yours
 
-| What you want | Edit |
-| --- | --- |
-| Add a page | Add a page object (its `"title"` and `"path"`) to `docs/layout.json` |
-| Add a section | Add a `{"title": ..., "pages": [...]}` object to `navigation` |
-| Rename a displayed title | Change that page object's `"title"` in `layout.json` |
-| Reorder pages | Move page objects up or down inside their `pages` list |
-| Move a page to another section | Cut its object and paste it into another section |
-| Change the home page | Change the top-level `"home"` object in `layout.json` |
-| Change colours, theme or logo | Edit `docs/docsprout.json` (`theme`, `identity.logo`) |
-| Remove a page from the site | Remove its page object from `layout.json` |
+Choose **Quick start** in the preview and check the new page. If it
+is missing, compare the filename with the path in the layout.
 
-The displayed title is independent of the filename, and the written order of
-the objects is the navigation order. Save your changes and check the navigation
-in the preview.
+Change `project.name` in `docs/docsprout.json` to set the name above
+the menu. [Compare themes](themes.md) to choose a style.
 
-For a fuller explanation of `home`, navigation and legacy layouts, see
-[Configuration](configuration.md).
+## Check and share
 
-## 6. Choose the home page and appearance
-
-The **home page** is the page readers see at the site root. `layout.json.home`
-selects that existing published Markdown page; `docsprout.json.homepage` changes
-only its cards, banner and visible sections. They are different settings.
-
-The root README shown above is already a valid home-page choice. If you want
-`docs/index.md` or another listed docs page instead, change only the `home`
-object and keep its matching navigation entry. Before:
-
-```json
-"home": {
-  "path": "README.md",
-  "source": "root"
-}
-```
-
-After selecting the listed `quick-start.md` page, the `source` key is gone
-because only the repository-root `README.md` uses `"source": "root"`:
-
-```json
-"home": {
-  "path": "quick-start.md"
-}
-```
-
-Then choose colours, a **Style** (`Classic`, `Paper`, `E-ink` or
-`Glassmorphic`) and a
-**Mode** (`System`, `Light` or `Dark`) in [Themes](themes.md).
-[Customize the home page](homepage-recipes.md) has complete `docsprout.json`
-examples.
-
-## 7. Check and audit
-
-Open a second terminal in the same project folder and run:
+Press Ctrl+C to stop the preview. Run these commands from the same folder.
 
 ```bash
 docsprout check
-docsprout audit
+docsprout build
 ```
 
-`check` answers “Can DocSprout safely build this site?” `audit` answers “What
-objective documentation problems should I fix?” If `check` fails, its printed
-message names the file and the next correction. Use
-`docsprout audit --strict` when warnings should also fail a CI job, and
-`docsprout doctor` for a setup summary.
-
-Open **Quick start** from the navigation in the preview. You should
-see the example command and its expected output. Press `Ctrl+C` in the first
-terminal when you're finished.
-
-## Where to go next
-
-- Learn a simple, language-neutral writing method in
-  [Write documentation people can use](writing-great-docs.md).
-- See every supported Markdown element rendered side by side with its source
-  in [How DocSprout renders Markdown](markdown-showcase.md).
-- Learn the three configuration files in [Configuration](configuration.md).
-- Copy a small working project from the
-  [minimal example](https://github.com/ikelaiah/docsprout/tree/v1.11.0/examples/minimal).
-- When you truly want a public site, choose the simpler or historical path in
-  [GitHub Pages](github-pages.md).
-- Look up unfamiliar words in the [glossary](glossary.md).
+Open `build/docs-site/index.html`. You can [share the folder as a ZIP](building.md#ship-a-zip)
+or [publish to GitHub Pages](github-pages.md).

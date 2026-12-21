@@ -66,13 +66,13 @@ readable while you fix the source.
 | --- | --- |
 | `--output <folder>` | Write somewhere else, such as `dist/site`. DocSprout marks generated folders with `.docsprout-site` and refuses to replace a folder it does not own. |
 | `--release <name>` | Set the release label shown on the home page. Without `docs/versions.json`, the default label is `preview`; with a manifest, the default is its `current` release. |
-| `--root <folder>` | Build a project in another folder instead of the current one. Every command accepts `--root`; the maintained [visual fixture](visual-fixtures.md) uses it in its build recipe. |
+| `--root <folder>` | Build a project in another folder instead of the current one. Every command accepts `--root`; the maintained [visual fixture](https://github.com/ikelaiah/docsprout/blob/main/docs/visual-fixtures.md) uses it in its build recipe. |
 | `--offline-archive <file.zip>` | Also write a deterministic ZIP of the site plus a `.sha256` sidecar file. |
 
 ## Ship a ZIP
 
 ```bash
-docsprout build --release 1.11.0 --offline-archive dist/docsprout-docs-1.11.0.zip
+docsprout build --release 1.11.1 --offline-archive dist/docsprout-docs-1.11.1.zip
 ```
 
 The release label used for an offline archive must start with a letter or

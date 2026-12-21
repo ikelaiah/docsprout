@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 1.11.1
+
+### Changed
+
+- The manual now has 15 task-focused pages. Start with three commands, look up a setting or find a fix. Contributor notes and historical migration details remain in the repository.
+
 ## 1.11.0
 
 ### Added

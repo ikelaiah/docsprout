@@ -43,7 +43,7 @@ section, edit just the settings you want to change.
 ```
 
 Save the file and [preview your site](building.md#preview-while-you-write).
-The [single-version example](https://github.com/ikelaiah/docsprout/tree/v1.11.0/examples/single-version)
+The [single-version example](https://github.com/ikelaiah/docsprout/tree/v1.11.1/examples/single-version)
 also uses Paper. To add a logo or banner, follow the
 [customisation guide](configuration.md#changing-colours-logo-and-presentation).
 
@@ -103,7 +103,7 @@ hexadecimal values:
 Test custom colours in both Light and Dark mode. Links, selected navigation and
 keyboard focus must remain easy to see. A preset is safer when you are unsure.
 The maintained
-[minimal example](https://github.com/ikelaiah/docsprout/tree/v1.11.0/examples/minimal)
+[minimal example](https://github.com/ikelaiah/docsprout/tree/v1.11.1/examples/minimal)
 uses the exact teal values shown above; its built links, selected navigation
 and focus state use that accent.
 
@@ -148,7 +148,7 @@ with a validation error when it is missing or unsafe.
 The `alt` text should communicate the image's meaning. Use empty `alt` text only
 when the image is purely decorative and adds no information.
 
-The maintained [visual fixture](visual-fixtures.md) configures the local
+The maintained [visual fixture](https://github.com/ikelaiah/docsprout/blob/main/docs/visual-fixtures.md) configures the local
 `docs/assets/visual-fixture-banner.svg` asset. Build that fixture to see its
 banner above the opening content; it is the reproducible banner example, not a
 configuration you need to edit by hand.
@@ -200,5 +200,5 @@ colours](themes.md#pick-an-accent-colour) only. See
 maintained example.
 
 Run `docsprout check` after every configuration change. The maintained
-[visual fixtures](visual-fixtures.md) explain how to review phone, tablet,
+[visual fixtures](https://github.com/ikelaiah/docsprout/blob/main/docs/visual-fixtures.md) explain how to review phone, tablet,
 desktop, keyboard and colour-mode behaviour.

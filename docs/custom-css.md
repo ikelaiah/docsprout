@@ -93,7 +93,7 @@ custom CSS, verify:
 - phone and desktop widths;
 - keyboard focus is still visible and the page works with a keyboard alone.
 
-The maintained [visual fixture](visual-fixtures.md) is the working custom CSS
+The maintained [visual fixture](https://github.com/ikelaiah/docsprout/blob/main/docs/visual-fixtures.md) is the working custom CSS
 example: it ships a small `docs/assets/custom.css` and DocSprout's own
 documentation builds it in CI.
 
