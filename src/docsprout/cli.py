@@ -12,6 +12,7 @@ import tempfile
 from .build import build_site
 from .audit import audit_project, format_json as format_audit_json, format_text as format_audit_text
 from .archive import write_offline_archive
+from .report import write_report
 from . import __version__
 from .config import CONFIG_FILENAME, LEGACY_CONFIG_FILENAME, load_config, resolve_config_path
 from .discovery import discover_repository, initial_navigation
@@ -319,6 +320,7 @@ def main(argv: list[str] | None = None, *, prog: str = "docsprout") -> int:
         if name == "github-pages":
             command.add_argument("--update", action="store_true", help="Update only a recognised managed Pages workflow")
         if name == "audit":
+            command.add_argument("--report", action="store_true", help="Write the local dashboard to build/audit.html")
             command.add_argument("--writing", action="store_true", help="Suggest clearer links, image descriptions and section breaks")
             command.add_argument("--strict", action="store_true", help="Treat warnings as a failing audit")
             command.add_argument("--format", choices=("text", "json"), default="text", help="Output format (default: text)")
@@ -348,6 +350,10 @@ def main(argv: list[str] | None = None, *, prog: str = "docsprout") -> int:
                 print(f"Note: {result.palette_note}")
         elif args.command == "audit":
             result = audit_project(root, writing=args.writing)
+            if args.report:
+                report = write_report(root, result, writing=args.writing, strict=args.strict)
+                if args.format == "text":
+                    print(f"Report: {report}")
             print(format_audit_json(result) if args.format == "json" else format_audit_text(result))
             return 1 if result.errors or (args.strict and result.warnings) else 0
         elif args.command == "serve":

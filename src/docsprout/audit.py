@@ -35,6 +35,7 @@ class AuditResult:
     pages: int
     findings: tuple[Finding, ...]
     excluded_documents: int = 0
+    excluded_paths: tuple[str, ...] = ()
 
     @property
     def errors(self) -> int:
@@ -275,7 +276,8 @@ def audit_project(root: Path, *, writing: bool = False) -> AuditResult:
                 config.palette.note,
             )
         )
-    return AuditResult(pages=len(page_list), findings=tuple(findings), excluded_documents=excluded)
+    return AuditResult(pages=len(page_list), findings=tuple(findings), excluded_documents=excluded,
+                       excluded_paths=config.excluded_documents)
 
 
 def format_text(result: AuditResult) -> str:

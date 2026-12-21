@@ -8,7 +8,7 @@ Run `docsprout COMMAND --help` for the options of one command.
 | `docsprout init` | Create missing configuration and discover pages. |
 | `docsprout serve` | [Preview changes](../building.md#preview-while-you-write) as you save. |
 | `docsprout check` | Validate a build without keeping the output. |
-| `docsprout audit` | [Find broken links](../audit.md) and missing images. |
+| `docsprout audit` | [Find broken links](../audit.md) and missing images. Add `--report` for an HTML dashboard. |
 | `docsprout doctor` | Diagnose setup and release problems. |
 | `docsprout build` | Write the site to `build/docs-site`. Add `--manual` for a printable book. |
 | `docsprout github-pages` | Create a [publication workflow](../github-pages.md). |
