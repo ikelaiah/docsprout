@@ -741,7 +741,7 @@ SITE_JS = r'''
   if(progress&&header&&article){
     window.addEventListener('scroll',scheduleProgress,{passive:true});
     window.addEventListener('resize',scheduleProgress);
-    updateProgress();
+    window.addEventListener('load',scheduleProgress,{once:true});
   }
 
   const tocLinks=[...document.querySelectorAll('.toc a[href^="#"],.inline-toc a[href^="#"]')];
