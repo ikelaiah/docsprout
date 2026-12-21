@@ -128,7 +128,7 @@ async function openPage(browser, baseUrl, recordErrors) {
   page.on('console', message => {
     if (message.type() === 'error' || message.type() === 'warning') recordErrors.push(message.text());
   });
-  const response = await page.goto(new URL('architecture.html', baseUrl).href, {waitUntil: 'domcontentloaded'});
+  const response = await page.goto(new URL('architecture.html', baseUrl).href, {waitUntil: 'load'});
   assert.equal(response.status(), 200, 'architecture page loads');
   return {context, page};
 }
@@ -173,7 +173,7 @@ async function checkSearch(browser, baseUrl, assertClean) {
     await page.keyboard.press('Escape');
     assert.equal(await results.isVisible(), false);
 
-    await page.goto(new URL('reference/commands.html', baseUrl).href, {waitUntil: 'domcontentloaded'});
+    await page.goto(new URL('reference/commands.html', baseUrl).href, {waitUntil: 'load'});
     await page.getByRole('searchbox', {name: 'Search documentation, commands, and versions'}).fill('architecture');
     const nestedResult = page.locator('#search-results').getByRole('link', {name: /Architecture/}).first();
     await nestedResult.waitFor();
@@ -183,6 +183,7 @@ async function checkSearch(browser, baseUrl, assertClean) {
       'Result resolves relative to its index',
     );
     await nestedResult.click();
+    await page.waitForLoadState('load');
     assert.equal(page.url(), new URL('architecture.html', baseUrl).href, 'Nested result remains in the prefixed site');
 
     for (const [route, heading, expected] of [
@@ -209,6 +210,7 @@ async function checkSearch(browser, baseUrl, assertClean) {
     const offline = results.locator('a').first();
     await offline.waitFor({timeout: 5000});
     await offline.click();
+    await page.waitForLoadState('load');
     assert.equal(page.url(), new URL('../configuration.html#reading-width', local).href);
     await assertClean(errors, 'normal search');
     return 'keyboard dismissal, query retention, nested route and hosting prefix passed';
@@ -232,7 +234,7 @@ async function checkIndexStates(browser, baseUrl) {
       await responseBarrier;
       await route.continue();
     });
-    await page.reload({waitUntil: 'domcontentloaded'});
+    await page.reload({waitUntil: 'load'});
     const search = page.getByRole('searchbox', {name: 'Search documentation, commands, and versions'});
     const results = page.locator('#search-results');
     await search.fill('architecture');
@@ -259,7 +261,7 @@ async function checkIndexStates(browser, baseUrl) {
       await page.route('**/search-index.json', route => route.fulfill(testCase.response));
       const [indexResponse] = await Promise.all([
         page.waitForResponse(new URL('search-index.json', baseUrl).href),
-        page.goto(new URL('architecture.html', baseUrl).href, {waitUntil: 'domcontentloaded'}),
+        page.goto(new URL('architecture.html', baseUrl).href, {waitUntil: 'load'}),
       ]);
       assert.equal(indexResponse.status(), testCase.response.status, testCase.name);
       const indexSearch = page.getByRole('searchbox', {name: 'Search documentation, commands, and versions'});
@@ -320,7 +322,7 @@ async function checkAccessibilityAndLayouts(browser, browserName, baseUrl, brows
     assert.equal(await mode.inputValue(), 'dark', 'Colour mode works with End');
     await page.keyboard.press('Home');
     assert.equal(await mode.inputValue(), 'system', 'Colour mode works with Home');
-    await page.goto(new URL('architecture.html', baseUrl).href, {waitUntil: 'domcontentloaded'});
+    await page.goto(new URL('architecture.html', baseUrl).href, {waitUntil: 'load'});
 
     const initialFocus = await page.evaluate(() => ({tag: document.activeElement.tagName, id: document.activeElement.id}));
     await page.keyboard.press('Tab');
