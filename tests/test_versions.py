@@ -92,6 +92,10 @@ class VersionedBuildTests(unittest.TestCase):
         old_site = root / "site" / "1.0.0"
         self.assertTrue((old_site / "index.html").exists())
         self.assertFalse((old_site / "new.html").exists())
+        new_site = root / "site/2.0.0"
+        self.assertIn('data-route="new.html"', (new_site / "new.html").read_text(encoding="utf-8"))
+        self.assertEqual(["index.html"], list(json.loads((old_site / "assets/routes.js").read_text(encoding="utf-8").split("=", 1)[1].strip(";\n"))))
+
         self.assertNotIn("New content", (old_site / "index.html").read_text(encoding="utf-8"))
         self.assertIn("Version one", (old_site / "index.html").read_text(encoding="utf-8"))
         self.assertIn('value="../2.0.0/index.html"', (old_site / "index.html").read_text(encoding="utf-8"))

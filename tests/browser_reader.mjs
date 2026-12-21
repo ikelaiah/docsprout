@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import {spawn, spawnSync} from 'node:child_process';
 import {once} from 'node:events';
 import {createReadStream} from 'node:fs';
-import {mkdir, mkdtemp, realpath, rm, stat, writeFile} from 'node:fs/promises';
+import {mkdir, mkdtemp, readFile, realpath, rm, stat, writeFile} from 'node:fs/promises';
 import {createServer} from 'node:http';
 import path from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
@@ -45,6 +45,16 @@ async function buildSite() {
   if (result.error) throw new Error(`Site build failed: ${result.error.message}\n${output}`);
   if (result.status !== 0) throw new Error(`Site build exited with ${result.status}:\n${output}`);
   if (result.stdout) process.stdout.write(result.stdout);
+  // Exercise release switching without requiring Git history in browser CI.
+  const source = await readFile(path.join(siteDirectory, 'configuration.html'), 'utf8');
+  const picker = '<select id="version-select" data-route="configuration.html">' +
+    '<option selected value="index.html">Current</option>' +
+    '<option value="older/index.html">Older</option></select>';
+  await writeFile(path.join(siteDirectory, 'switch.html'), source.replace('<body>', '<body>' + picker));
+  const old = path.join(siteDirectory, 'older');
+  await mkdir(path.join(old, 'assets'), {recursive:true});
+  await writeFile(path.join(old, 'assets/routes.js'), 'document.currentScript.routes={"configuration.html":["reading-width"]};');
+  for (const name of ['index', 'configuration']) await writeFile(path.join(old, name + '.html'), '<!doctype html><title>Older</title><p>Earlier guide</p>');
 }
 
 async function serveSite() {
@@ -118,7 +128,7 @@ async function openPage(browser, baseUrl, recordErrors) {
   page.on('console', message => {
     if (message.type() === 'error' || message.type() === 'warning') recordErrors.push(message.text());
   });
-  const response = await page.goto(new URL('architecture.html', baseUrl).href, {waitUntil: 'domcontentloaded'});
+  const response = await page.goto(new URL('architecture.html', baseUrl).href, {waitUntil: 'load'});
   assert.equal(response.status(), 200, 'architecture page loads');
   return {context, page};
 }
@@ -163,7 +173,7 @@ async function checkSearch(browser, baseUrl, assertClean) {
     await page.keyboard.press('Escape');
     assert.equal(await results.isVisible(), false);
 
-    await page.goto(new URL('reference/commands.html', baseUrl).href, {waitUntil: 'domcontentloaded'});
+    await page.goto(new URL('reference/commands.html', baseUrl).href, {waitUntil: 'load'});
     await page.getByRole('searchbox', {name: 'Search documentation, commands, and versions'}).fill('architecture');
     const nestedResult = page.locator('#search-results').getByRole('link', {name: /Architecture/}).first();
     await nestedResult.waitFor();
@@ -173,8 +183,19 @@ async function checkSearch(browser, baseUrl, assertClean) {
       'Result resolves relative to its index',
     );
     await nestedResult.click();
+    await page.waitForLoadState('load');
     assert.equal(page.url(), new URL('architecture.html', baseUrl).href, 'Nested result remains in the prefixed site');
 
+    for (const [route, heading, expected] of [
+      ['configuration.html', 'reading-width', 'configuration.html#reading-width'],
+      ['configuration.html', 'footer-links', 'configuration.html?missing=section'],
+      ['removed.html', 'reading-width', 'index.html?missing=page'],
+    ]) {
+      await page.goto(new URL('switch.html#'+heading, baseUrl).href);
+      await page.locator('#version-select').evaluate((select, value) => { select.dataset.route=value; }, route);
+      await page.selectOption('#version-select', 'older/index.html');
+      await page.waitForURL(new URL('older/'+expected, baseUrl).href);
+    }
     await page.waitForLoadState('networkidle');
     await page.goto('about:blank');
     // WebKit's offline mode can block file: itself. Reject network access
@@ -189,6 +210,7 @@ async function checkSearch(browser, baseUrl, assertClean) {
     const offline = results.locator('a').first();
     await offline.waitFor({timeout: 5000});
     await offline.click();
+    await page.waitForLoadState('load');
     assert.equal(page.url(), new URL('../configuration.html#reading-width', local).href);
     await assertClean(errors, 'normal search');
     return 'keyboard dismissal, query retention, nested route and hosting prefix passed';
@@ -212,7 +234,7 @@ async function checkIndexStates(browser, baseUrl) {
       await responseBarrier;
       await route.continue();
     });
-    await page.reload({waitUntil: 'domcontentloaded'});
+    await page.reload({waitUntil: 'load'});
     const search = page.getByRole('searchbox', {name: 'Search documentation, commands, and versions'});
     const results = page.locator('#search-results');
     await search.fill('architecture');
@@ -239,7 +261,7 @@ async function checkIndexStates(browser, baseUrl) {
       await page.route('**/search-index.json', route => route.fulfill(testCase.response));
       const [indexResponse] = await Promise.all([
         page.waitForResponse(new URL('search-index.json', baseUrl).href),
-        page.goto(new URL('architecture.html', baseUrl).href, {waitUntil: 'domcontentloaded'}),
+        page.goto(new URL('architecture.html', baseUrl).href, {waitUntil: 'load'}),
       ]);
       assert.equal(indexResponse.status(), testCase.response.status, testCase.name);
       const indexSearch = page.getByRole('searchbox', {name: 'Search documentation, commands, and versions'});
@@ -300,7 +322,7 @@ async function checkAccessibilityAndLayouts(browser, browserName, baseUrl, brows
     assert.equal(await mode.inputValue(), 'dark', 'Colour mode works with End');
     await page.keyboard.press('Home');
     assert.equal(await mode.inputValue(), 'system', 'Colour mode works with Home');
-    await page.goto(new URL('architecture.html', baseUrl).href, {waitUntil: 'domcontentloaded'});
+    await page.goto(new URL('architecture.html', baseUrl).href, {waitUntil: 'load'});
 
     const initialFocus = await page.evaluate(() => ({tag: document.activeElement.tagName, id: document.activeElement.id}));
     await page.keyboard.press('Tab');
@@ -326,6 +348,9 @@ async function checkAccessibilityAndLayouts(browser, browserName, baseUrl, brows
       await page.setViewportSize({width, height: 1000});
       for (const theme of ['classic', 'paper', 'e-ink', 'glassmorphic']) {
         for (const mode of ['light', 'dark']) {
+          // Start each layout with a fresh scroll anchor. Reusing a scrolled
+          // document through 32 reflows causes Firefox to disable anchoring.
+          await page.goto(new URL('architecture.html', baseUrl).href);
           await page.emulateMedia({colorScheme: mode});
           if (width <= 768) {
             assert.equal(await display.getAttribute('aria-expanded'), 'false');

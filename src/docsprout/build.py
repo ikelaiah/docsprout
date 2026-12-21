@@ -290,7 +290,7 @@ def _shell(*, body: str, headings: tuple[tuple[int, str, str], ...], page: Page,
     display_toggle = '<button class="display-toggle" type="button" aria-expanded="false" aria-controls="header-controls"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="M2 4h7M13 4h1M2 8h2M8 8h6M2 12h8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="11" cy="4" r="1.75" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="6" cy="8" r="1.75" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="12" cy="12" r="1.75" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span>Display</span></button>'
     style_control = '<label class="header-control"><span>Style</span><select id="visual-theme" aria-label="Documentation visual theme"><option value="classic">Classic</option><option value="paper">Paper</option><option value="e-ink">E-ink</option><option value="glassmorphic">Glassmorphic</option></select></label>' if config.style_picker else ''
     # A single release has nothing to switch to.
-    version_control = f'<label class="header-control"><span>Version</span><select id="version-select" aria-label="Documentation version">{version_options}</select></label>' if version_options.count("<option") > 1 else ''
+    version_control = f'<label class="header-control"><span>Version</span><select id="version-select" data-route="{html.escape(current_route, quote=True)}" aria-label="Documentation version">{version_options}</select></label>' if version_options.count("<option") > 1 else ''
     header_controls = f'''<div class="header-controls" id="header-controls" aria-label="Site controls">{version_control}{style_control}<label class="header-control"><span>Mode</span><select id="theme-select" aria-label="Colour theme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label></div>'''
     main_context = ' data-homepage="true"' if homepage else ' data-homepage="false"'
     theme_bootstrap = """<script>try{const root=document.documentElement,readStored=(primary,legacy)=>{const value=localStorage.getItem(primary);if(value!==null)return value;const previous=localStorage.getItem(legacy);if(previous!==null){localStorage.setItem(primary,previous);localStorage.removeItem(legacy);return previous}return null},theme=readStored('docsprout-theme','dockit-fp-theme');if(theme==='light'||theme==='dark')root.dataset.theme=theme;STYLE}catch(_){}</script>"""
@@ -499,6 +499,13 @@ def _build_site(
         if rendered.sections:
             entry["sections"] = rendered.sections
         entries.append(entry)
+    if versions:
+        # Load only the selected release's routes, even when opened from disk.
+        destinations = {routes[key]: sorted(ids) for key, ids in anchors.items()}
+        (assets / "routes.js").write_text(
+            "document.currentScript.routes=" + json.dumps(destinations, separators=(",", ":")) + ";\n",
+            encoding="utf-8",
+        )
     index = {"schema_version": 1, "entries": entries}
     # Encode as data, never interpolate Markdown directly into executable code.
     (assets / "search-data.js").write_text(
