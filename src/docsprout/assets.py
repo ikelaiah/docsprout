@@ -484,10 +484,8 @@ SITE_JS = r'''
     const headings=[...document.querySelectorAll('main :is(h2,h3,h4,h5,h6)[id]')];
     const top=document.querySelector('.site-header')?.getBoundingClientRect().bottom||0;
     const target=document.querySelector('main :target');
-    if(target && headings.includes(target)){
-      const y=target.getBoundingClientRect().top;
-      if(y>=top-12 && y<innerHeight)return target.id;
-    }
+    // A fragment is authoritative even while the browser is scrolling to it.
+    if(target && headings.includes(target))return target.id;
     return scrollY>0 ? headings.filter(h=>h.getBoundingClientRect().top<=top+40).at(-1)?.id : '';
   }
   version?.addEventListener('change',()=>{

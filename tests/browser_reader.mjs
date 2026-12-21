@@ -185,11 +185,12 @@ async function checkSearch(browser, baseUrl, assertClean) {
     await nestedResult.click();
     assert.equal(page.url(), new URL('architecture.html', baseUrl).href, 'Nested result remains in the prefixed site');
 
-    for (const [route, expected] of [
-      ['configuration.html', 'configuration.html#reading-width'],
-      ['removed.html', 'index.html?missing=page'],
+    for (const [route, heading, expected] of [
+      ['configuration.html', 'reading-width', 'configuration.html#reading-width'],
+      ['configuration.html', 'footer-links', 'configuration.html?missing=section'],
+      ['removed.html', 'reading-width', 'index.html?missing=page'],
     ]) {
-      await page.goto(new URL('switch.html#reading-width', baseUrl).href);
+      await page.goto(new URL('switch.html#'+heading, baseUrl).href);
       await page.locator('#version-select').evaluate((select, value) => { select.dataset.route=value; }, route);
       await page.selectOption('#version-select', 'older/index.html');
       await page.waitForURL(new URL('older/'+expected, baseUrl).href);
