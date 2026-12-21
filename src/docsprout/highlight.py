@@ -32,7 +32,7 @@ def supports_language(language: str) -> bool:
 
 
 def _span(kind: str, value: str) -> str:
-    return f'<span class="tok-{kind}">{html.escape(value)}</span>'
+    return "\n".join(f'<span class="tok-{kind}">{html.escape(line)}</span>' for line in value.split("\n"))
 
 
 def _highlight_json(source: str) -> str:

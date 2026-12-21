@@ -1,6 +1,6 @@
-# Qualification evidence for DocSprout v1.12.0
+# Qualification evidence for DocSprout v1.13.0
 
-Choose another release to keep reading the same page and section. If the destination is missing, a short message explains where you landed. Works offline too.
+Label a code sample, show line numbers and highlight the lines that matter. Add ` {file=hello.pas numbers highlight=2-3}` after the fence language. Copy code keeps only the source.
 
 Evidence levels: **automated** rows run in CI with their test tooling installed;
 **manual** rows are explicit review steps; **unavailable** rows are not claimed

@@ -264,6 +264,16 @@ select:hover,.topbar .search-control input:hover{border-color:color-mix(in srgb,
 .prose pre code{display:block;min-width:max-content;font-size:.9rem;line-height:1.7;font-variant-ligatures:none}
 .syntax-highlight .tok-keyword{font-weight:650}
 .syntax-highlight .tok-function{font-weight:600}
+.prose .code-line{display:inline-block;min-width:100%;vertical-align:top;padding-inline:.45rem;border-inline-start:3px solid transparent}
+.prose [data-numbers] .code-line::before{content:attr(data-line);display:inline-block;min-width:3ch;margin-right:1.5ch;text-align:right;user-select:none;color:color-mix(in srgb,currentColor 78%,transparent)}
+.prose .code-line.marked{background:color-mix(in srgb,currentColor 10%,transparent);border-color:currentColor}
+.prose [data-file] .code-lang{text-transform:none;letter-spacing:normal;overflow-wrap:anywhere}
+.prose pre:has(.code-line) code{min-width:0;white-space:pre-wrap;overflow-wrap:anywhere}
+@media print{
+  .prose .syntax-highlight [class*="tok-"]{color:inherit!important}
+  .prose .code-line{break-inside:avoid}
+  .prose .code-line.marked{border-color:#000}
+}
 .prose tbody tr:hover{background:color-mix(in srgb,var(--dk-surface) 82%,transparent)}
 .admonition>strong{grid-row:1;color:var(--admonition-accent);font-size:.76rem;letter-spacing:.07em;line-height:1.6;text-transform:uppercase}.admonition>strong::before{content:"";display:inline-block;width:.55em;height:.55em;margin-right:.45em;border-radius:50%;background:var(--admonition-accent);vertical-align:baseline}
 .admonition>:not(strong){grid-column:2;min-width:0;margin:0;line-height:1.6}.admonition>:not(strong)+:not(strong){margin-top:.6rem}
@@ -690,7 +700,7 @@ SITE_JS = r'''
     dots.append(document.createElement('i'),document.createElement('i'),document.createElement('i'));
     const language=document.createElement('span');language.className='code-lang';
     const match=/language-([\w+-]+)/.exec(block.className||'');
-    language.textContent=match?match[1]:'text';
+    language.textContent=block.dataset.file || (match?match[1]:'text');
     const button=document.createElement('button');button.type='button';button.className='copy-code';
     const setCopyLabel=label=>{button.textContent=label;button.setAttribute('aria-label',label)};
     setCopyLabel('Copy code');

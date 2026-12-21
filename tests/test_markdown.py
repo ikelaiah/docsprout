@@ -151,6 +151,16 @@ class MarkdownTests(unittest.TestCase):
         self.assertIn("<dl><dt>Widget</dt><dd>A reusable <strong>component</strong>.</dd>", rendered.html)
         self.assertIn("<dt>Unsafe &lt;term&gt;</dt><dd>Escaped &lt;description&gt;.</dd>", rendered.html)
 
+    def test_code_metadata_preserves_contents_and_escapes_filename(self) -> None:
+        source = '```pascal {file=a&b.pas numbers highlight=2-3}\nbegin\n  WriteLn(1);\nend.\n```'
+        result = render_markdown(source, str).html
+        self.assertIn('data-file="a&amp;b.pas"', result)
+        self.assertEqual(2, result.count('class="code-line marked"'))
+        self.assertEqual("begin\n  WriteLn(1);\nend.", html.unescape(re.sub("<[^>]+>", "", result)))
+        from docsprout.errors import DocSproutError
+        with self.assertRaisesRegex(DocSproutError, "highlight"):
+            render_markdown(source.replace("2-3", "3-9"), str)
+
     def test_highlights_supported_fenced_code_without_trusting_source_html(self) -> None:
         rendered = render_markdown(
             "```json\n{\"enabled\": true, \"label\": \"<safe>\"}\n```\n\n"

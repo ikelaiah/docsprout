@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 1.13.0
+
+### Added
+
+- Label a code sample, show line numbers and highlight the lines that matter. Add ` {file=hello.pas numbers highlight=2-3}` after the fence language. Copy code keeps only the source.
+
 ## 1.12.0
 
 ### Added
