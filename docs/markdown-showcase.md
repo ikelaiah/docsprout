@@ -118,21 +118,28 @@ same callout. Any other label, such as `CAUTION`, stops the build.
 
 ## Code blocks
 
-Three backticks on their own line open a code block, a language name may
-follow them, and three backticks close it. Only the language may follow the
-backticks: an extra word makes the line unrecognisable as a fence, which
-leaves the block open and stops the build.
-
-Three tildes (`~~~`) work the same way, and a block closes only on the marker
-that opened it. Use tildes to show a backtick fence inside a code block:
+Add a language after the opening backticks. Use braces for optional
+line numbers, a filename without spaces and highlighted lines.
 
 ~~~markdown
-## Install DocSprout
-
-```bash
-python -m pip install "docsprout"
+```pascal {file=hello.pas numbers highlight=2-3}
+program Hello;
+begin
+  WriteLn('Hello');
+end.
 ```
 ~~~
+
+```pascal {file=hello.pas numbers highlight=2-3}
+program Hello;
+begin
+  WriteLn('Hello');
+end.
+```
+
+Count from 1. Combine ranges with commas, for example `highlight=1,3-4`.
+**Copy code** copies the source without the filename or line numbers.
+Use three tildes to show backticks inside a block.
 
 Fence markers start at column 0, except under a list item, where they are
 indented to the item's text.

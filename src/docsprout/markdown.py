@@ -14,7 +14,7 @@ LinkResolver = Callable[[str], str]
 # A closing hash run needs a space before it, so "C#" and "F#" keep their "#".
 HEADING = re.compile(r"^(#{1,6})\s+(.+?)(?:\s+#+)?\s*$")
 # Backtick or tilde fences; a block closes only on its own marker.
-FENCE = re.compile(r"^(```|~~~)\s*([\w+-]*)\s*$")
+FENCE = re.compile(r"^(```|~~~)\s*([\w+-]*)(?:\s+\{([^{}]+)\})?\s*$")
 LIST = re.compile(r"^\s*[-*+]\s+(.+)$")
 ORDERED = re.compile(r"^\s*\d+[.)]\s+(.+)$")
 LIST_ITEM = re.compile(r"^(?P<indent>\s*)(?:(?P<unordered>[-*+])|(?P<ordered>\d+[.)]))\s+(?P<text>.+)$")
@@ -95,20 +95,53 @@ def _plain(value: str) -> str:
     return re.sub(r"\s+", " ", re.sub(r"\*+|`+|~~", "", value)).strip()
 
 
-def _fence(line: str) -> tuple[str, str] | None:
-    """Return (marker, language) when *line* opens or closes a fence."""
+def _fence(line: str) -> tuple[str, str, str] | None:
+    """Return (marker, language, options) when *line* opens or closes a fence."""
     match = FENCE.match(line)
-    return (match.group(1), match.group(2).lower() or "text") if match else None
+    return (match.group(1), match.group(2).lower() or "text", match.group(3) or "") if match else None
 
 
-def _code_block(code: list[str], language: str) -> str:
+def _line_options(options: str, count: int, location: str) -> tuple[str, set[int]]:
+    attrs = []
+    marked: set[int] = set()
+    seen = set()
+    for item in options.split():
+        key, _, value = item.partition("=")
+        if key in seen:
+            raise DocSproutError(f"{location}: duplicate code option {key}")
+        seen.add(key)
+        if item == "numbers":
+            attrs.append("data-numbers")
+        elif key == "file" and value:
+            attrs.append(f'data-file="{html.escape(value, quote=True)}"')
+        elif key == "highlight" and re.fullmatch(r"\d{1,7}(-\d{1,7})?(,\d{1,7}(-\d{1,7})?)*", value):
+            for group in value.split(","):
+                first, _, last = group.partition("-")
+                if not 1 <= int(first) <= int(last or first) <= count:
+                    raise DocSproutError(f"{location}: highlight must use lines 1 to {count}")
+                marked.update(range(int(first), int(last or first) + 1))
+        else:
+            raise DocSproutError(f"{location}: use numbers, file=name or highlight=1,3-5")
+    return "".join(" " + attr for attr in attrs), marked
+
+
+def _code_block(code: list[str], language: str, options: str, location: str) -> str:
     tex = "\n".join(code)
     if language == "math":
         return f'<div class="math-display" data-tex="{html.escape(tex, quote=True)}"></div>'
     classes = f"language-{html.escape(language, quote=True)}"
     if supports_language(language):
         classes += " syntax-highlight"
-    return f'<pre class="{classes}"><code>{highlight_code(tex, language)}</code></pre>'
+    attrs, marked = _line_options(options, len(code), location)
+    content = highlight_code(tex, language)
+    if options:
+        # Newlines remain real text. Gutter labels and filenames stay outside the copied source.
+        content = "\n".join(
+            f'<span class="code-line{" marked" if n in marked else ""}" data-line="{n}">{line}</span>'
+            for n, line in enumerate(content.split("\n"), 1)
+        )
+    return f'<pre class="{classes}"{attrs}><code>{content}</code></pre>'
+
 
 
 def _smart(value: str) -> str:
@@ -219,7 +252,7 @@ def render_markdown(source: str, resolve_link: LinkResolver, *, source_name: str
 
     def fenced_block(start: int, indent: int = 0) -> tuple[str, int]:
         """Render the fence opening at *start*; return its HTML and the next line."""
-        marker, language = _fence(lines[start][indent:])
+        marker, language, options = _fence(lines[start][indent:])
         current = start + 1
         code: list[str] = []
         while current < len(lines):
@@ -234,7 +267,7 @@ def render_markdown(source: str, resolve_link: LinkResolver, *, source_name: str
             raise DocSproutError(f"{source_name}:{start + 1}: unclosed fenced code block")
         code_lines.update(range(start, current + 1))
         plain.extend(code)
-        return _code_block(code, language), current + 1
+        return _code_block(code, language, options, f"{source_name}:{start + 1}"), current + 1
 
     def item_blocks(start: int, base_indent: int) -> tuple[str, int]:
         """Render fenced code indented under a list item, across blank lines."""
