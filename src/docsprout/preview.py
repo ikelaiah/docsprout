@@ -7,12 +7,14 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import importlib
 from io import BytesIO
 import json
+import re
 from pathlib import Path
 import threading
 from urllib.parse import urlsplit
 from uuid import uuid4
 
 from . import build as build_module
+from .markdown import HEADING
 from .versions import load_manifest
 
 
@@ -22,15 +24,42 @@ from .versions import load_manifest
 RENDERER_MODULES = ("assets", "palette", "highlight", "config", "markdown", "build")
 
 
+def _navigation_entry(docs: Path, path: str, markdown: bool) -> str | None:
+    """Read only the start of an unpublished file, without following it outside docs."""
+    source = docs / path
+    try:
+        if not source.resolve().is_relative_to(docs.resolve()) or len(path.splitlines()) != 1:
+            return None
+        with source.open(encoding="utf-8-sig") as stream:
+            lines = stream.read(4096).splitlines()
+    except (OSError, UnicodeError, RuntimeError):
+        # Ignore an inaccessible draft without interrupting the published site.
+        return None
+    title = source.stem.replace("-", " ").replace("_", " ").strip() or path
+    for line in lines:
+        heading = HEADING.match(line)
+        if heading and heading[1] == "#" and heading[2].strip():
+            title = heading[2].strip()
+            break
+    if markdown:
+        label = re.sub(r"([\\\[\]])", r"\\\1", title)
+        target = re.sub(r"([\\()])", r"\\\1", path)
+        return f"- [{label}]({target})"
+    return json.dumps({"title": title, "path": path}, ensure_ascii=False)
+
+
 class _PreviewBuilder:
     """Rebuild a local preview when its documentation sources change."""
 
     def __init__(
-        self, *, root: Path, output: Path, release: str, renderer_sources: tuple[Path, ...] | None = None,
+        self, *, root: Path, output: Path, release: str, local: bool = True,
+        renderer_sources: tuple[Path, ...] | None = None,
     ) -> None:
         self.root = root.resolve()
         self.output = output.resolve()
         self.release = release
+        self._local = local
+        self._suggestions: dict[str, dict[str, str]] = {}
         self._snapshot: tuple[tuple[str, int, int], ...] = ()
         self._asset_sources: tuple[Path, ...] = ()
         package = Path(__file__).resolve().parent
@@ -70,7 +99,11 @@ class _PreviewBuilder:
 
     def status(self) -> bytes:
         with self._lock:
-            return json.dumps({"revision": self._revision, "error": self._last_failure}).encode()
+            return json.dumps({
+                "revision": self._revision,
+                "error": self._last_failure,
+                "suggestions": list(self._suggestions.values()),
+            }).encode()
 
     def render_page(self, path: Path) -> bytes | None:
         # Read the page and its revision together, even when a save arrives
@@ -114,6 +147,24 @@ class _PreviewBuilder:
         for name in RENDERER_MODULES:
             importlib.reload(importlib.import_module(f"docsprout.{name}"))
 
+    def _suggest_new_pages(self, excluded: tuple[str, ...]) -> None:
+        previous = {path for path, _, _ in self._snapshot}
+        docs = self.root / "docs"
+        markdown = (docs / "layout.md").is_file()
+        suggestions = {}
+        for path in excluded:
+            pending = self._suggestions.get(path)
+            if not pending and f"docs/{path}" in previous:
+                continue
+            entry = _navigation_entry(docs, path, markdown)
+            if entry:
+                suggestions[path] = {
+                    "id": pending["id"] if pending else uuid4().hex,
+                    "layout": "docs/layout.md" if markdown else "docs/layout.json",
+                    "entry": entry,
+                }
+        self._suggestions = suggestions
+
     def _build(self) -> None:
         # Resolve configured dependencies only when building, not on each poll.
         # Read through the renderer module so live reload uses current code.
@@ -126,6 +177,8 @@ class _PreviewBuilder:
         source_snapshot = self._source_snapshot()
         renderer_snapshot = self._renderer_source_snapshot()
         build_module.build_site(root=self.root, output=self.output, release=self.release)
+        if self._local and self._revision:
+            self._suggest_new_pages(config.excluded_documents)
         self._snapshot = source_snapshot
         self._renderer_snapshot = renderer_snapshot
         self._revision = uuid4().hex
@@ -191,7 +244,7 @@ def serve(root: Path, host: str, port: int) -> None:
     """Build and serve the validated project while watching for edits."""
     output = root / "build" / "docs-site"
     release = load_manifest(root).current if (root / "docs" / "versions.json").exists() else "preview"
-    preview = _PreviewBuilder(root=root, output=output, release=release)
+    preview = _PreviewBuilder(root=root, output=output, release=release, local=host in {"127.0.0.1", "localhost"})
     preview.build_initial()
     handler = partial(_PreviewRequestHandler, directory=str(output), preview=preview)
     server = ThreadingHTTPServer((host, port), handler)

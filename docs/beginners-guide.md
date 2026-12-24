@@ -6,7 +6,7 @@ internet access for installation.
 ## Start the preview
 
 ```bash
-python -m pip install "https://github.com/ikelaiah/docsprout/archive/refs/tags/v1.16.0.zip"
+python -m pip install "https://github.com/ikelaiah/docsprout/archive/refs/tags/v1.17.0.zip"
 docsprout init
 docsprout serve
 ```
@@ -27,12 +27,12 @@ Create `docs/quick-start.md` with this text.
 Run the sample project.
 ```
 
-Open `docs/layout.json`. Keep the existing home page and add
-`{"title": "Quick start", "path": "quick-start.md"}` to the relevant
-`pages` array. Put a comma between entries.
+In the local preview, choose **Copy entry**. Paste it into the relevant
+`pages` list in `docs/layout.json`. Separate entries with a comma and save.
+Choose **Dismiss** to leave a draft unpublished.
 
-The repository-root `README.md` uses `"source": "root"`. Here is a complete
-example for a project with just that README and your new page.
+The repository-root `README.md` uses `"source": "root"`. Keep its entry
+when adding the new page.
 
 ```json
 {
@@ -51,21 +51,8 @@ example for a project with just that README and your new page.
 }
 ```
 
-One line per page keeps the list easy to scan. In JSON lists, put a comma
-after each item except the last one. Run `docsprout check` after saving; it
-points to syntax errors and missing page files.
-
-`"unlisted": "exclude"` means navigation is the complete publication decision:
-Markdown under `docs/` stays private until you list it. The generated layout
-for a project that starts with `docs/index.md` has the same structure, but
-selects that document as its home page:
-
-```json
-"home": {
-  "path": "index.md"
-}
-```
-
+With `"unlisted": "exclude"`, only listed pages appear on the site.
+Keep `"path": "index.md"` as the home for a project that starts with `docs/index.md`.
 
 ## Make it yours
 

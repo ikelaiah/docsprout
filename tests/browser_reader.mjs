@@ -502,7 +502,7 @@ async function checkLivePreview(browser, browserName) {
     await mkdir(path.dirname(source), {recursive: true});
     await writeFile(path.join(docs, 'docsprout.json'), JSON.stringify({schema_version: 1, project: {name: 'Handbook'}}));
     await writeFile(path.join(docs, 'layout.md'),
-      'Layout-Version: 1\nHome: index.md\n\n# Guides\n- [Home](index.md)\n- [Writing](guides/writing.md)\n');
+      'Layout-Version: 1\nHome: index.md\nUnlisted: exclude\n\n# Guides\n- [Home](index.md)\n- [Writing](guides/writing.md)\n');
     await writeFile(path.join(docs, 'index.md'), '# Handbook\n');
     await writeFile(source, guide);
     const probe = createServer();
@@ -550,6 +550,24 @@ async function checkLivePreview(browser, browserName) {
     await page.waitForLoadState('load');
     await page.waitForResponse('**/.docsprout-preview');
     assert.equal(await page.getByRole('alert').count(), 0);
+    await writeFile(path.join(docs, 'guides', 'install.md'), '# Install\n');
+    const panel = page.locator('.docsprout-preview-page');
+    await panel.waitFor();
+    const entry = await panel.locator('code').textContent();
+    assert.equal(entry, '- [Install](guides/install.md)');
+    await panel.getByRole('button', {name: 'Copy entry'}).click();
+    await panel.getByRole('button', {name: /Copied|Copy command/}).waitFor();
+    const layout = path.join(docs, 'layout.md');
+    await writeFile(layout, await readFile(layout, 'utf8') + entry + '\n');
+    const installed = page.locator('nav a[href$="install.html"]').first();
+    await installed.waitFor({state: 'attached'});
+    assert.equal((await installed.textContent()).trim(), 'Install');
+    assert.equal(await panel.isVisible(), false);
+    await writeFile(path.join(docs, 'draft.md'), '# Draft\n');
+    await panel.getByRole('button', {name: 'Dismiss'}).click();
+    await page.reload();
+    await page.waitForResponse('**/.docsprout-preview');
+    assert.equal(await panel.isVisible(), false);
     await assertClean(errors, 'Live preview');
     return 'live preview, reading position and recovery passed';
   } finally {

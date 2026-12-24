@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 1.17.0
+
+### Added
+
+- While `docsprout serve` runs locally, save a new Markdown page and copy its suggested entry into `docs/layout.json` or `docs/layout.md`. Dismiss drafts to keep them out of navigation. DocSprout leaves your files untouched.
+
 ## 1.16.0
 
 ### Added

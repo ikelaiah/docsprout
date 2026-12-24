@@ -13,6 +13,10 @@ list and keeps your query. Search stays within the selected release.
 
 ## Preview while you write
 
+When you save a new, unlisted page on the default local server, choose
+**Copy entry** and paste it into your JSON or Markdown layout. Suggestions
+appear only for layouts that allow unpublished pages. Existing drafts stay quiet.
+
 Run `docsprout serve` and open the [local preview](http://127.0.0.1:8000/).
 Leave the terminal running while you edit. DocSprout watches `README.md`,
 `docs/`, and the configured logo, banner and custom stylesheet even when
@@ -83,7 +87,7 @@ readable while you fix the source.
 ## Ship a ZIP
 
 ```bash
-docsprout build --release 1.16.0 --offline-archive dist/docsprout-docs-1.16.0.zip
+docsprout build --release 1.17.0 --offline-archive dist/docsprout-docs-1.17.0.zip
 ```
 
 The release label used for an offline archive must start with a letter or
