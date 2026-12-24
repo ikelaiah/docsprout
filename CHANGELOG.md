@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 1.19.0
+
+### Changed
+
+- All four themes give small screens more room for prose and callouts. Wide tables and code samples support keyboard scrolling, and the Copy code button stays in reach as you scroll. Printed pages use clearer table rules, diagram arrows and code labels.
+
 ## 1.18.0
 
 ### Added

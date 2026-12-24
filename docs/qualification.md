@@ -1,6 +1,6 @@
-# Qualification evidence for DocSprout v1.18.0
+# Qualification evidence for DocSprout v1.19.0
 
-When a navigation page is missing, DocSprout names the section and suggests a close filename in the same folder when there is one clear match. Invalid JSON now includes a repair hint alongside the line and column. No files are edited.
+All four themes give small screens more room for prose and callouts. Wide tables and code samples support keyboard scrolling, and the Copy code button stays in reach as you scroll. Printed pages use clearer table rules, diagram arrows and code labels.
 
 Evidence levels: **automated** rows run in CI with their test tooling installed;
 **manual** rows are explicit review steps; **unavailable** rows are not claimed

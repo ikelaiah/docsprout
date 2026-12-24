@@ -97,6 +97,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,su
 .prose{min-width:0;max-width:var(--dk-content-width);padding-bottom:var(--dk-space-2);scroll-margin-top:6.5rem}
 .page-context{margin:0 0 .85rem;color:var(--dk-muted);font-family:var(--dk-font-ui);font-size:.72rem;font-weight:700;letter-spacing:.08em;line-height:1.4;text-transform:uppercase;overflow-wrap:anywhere}.page-context ol{list-style:none;display:flex;flex-wrap:wrap;align-items:baseline;gap:.35rem 0;margin:0;padding:0}.page-context li{display:inline}.page-context li+li::before{content:"/";margin:0 .6rem;color:var(--dk-muted);opacity:.55;letter-spacing:0}.page-context a{color:var(--dk-muted);text-decoration:none}.page-context a:hover{color:var(--dk-interactive);text-decoration:underline}
 .prose h1,.prose h2,.prose h3{font-family:var(--dk-font-display);font-weight:720;letter-spacing:-.032em;text-wrap:balance;scroll-margin-top:6.5rem}
+.prose :is(h1,h2,h3,h4,h5,h6,dt,dd){overflow-wrap:anywhere}
 .prose h1{font-size:clamp(2.3rem,4vw,3rem);line-height:1.12;max-width:none;margin:0 0 1.25rem}
 .prose h2{margin:3.5rem 0 .8rem;padding-top:.25rem;font-size:1.7rem;line-height:1.2}
 .prose h3{margin:2.5rem 0 .6rem;font-size:1.25rem;line-height:1.3}
@@ -185,15 +186,18 @@ html[data-visual-theme="e-ink"] ::selection,html[data-visual-theme="e-ink"]::sel
 .prose a{color:var(--dk-interactive);font-weight:650;text-decoration-thickness:.08em;text-underline-offset:.16em}
 .prose a:hover{text-decoration-thickness:.13em}
 .prose pre{position:relative;overflow:auto;margin:1.5rem 0;padding:1.1rem 1.25rem 1.25rem;border:1px solid color-mix(in srgb,var(--dk-border) 55%,transparent);border-radius:var(--dk-radius);background:var(--dk-code-bg);color:var(--dk-code-text);font-size:.9rem;line-height:1.65;tab-size:2;box-shadow:var(--dk-shadow);scrollbar-color:#64748b var(--dk-code-bg);scrollbar-width:thin}
-.code-bar{display:flex;align-items:center;gap:.6rem;margin-bottom:.9rem}
+.code-bar{position:sticky;left:1.25rem;display:flex;align-items:center;gap:.6rem;margin-bottom:.9rem;white-space:normal}
+.code-bar .code-lang{min-width:0;overflow-wrap:anywhere}
+.code-bar .copy-code{flex:none}
+.prose pre:focus-visible,.table-scroll:focus-visible{outline:3px solid var(--dk-focus-ring);outline-offset:3px}
 .code-dots{display:inline-flex;gap:.35rem}
 .code-dots i{width:.6rem;height:.6rem;border-radius:50%;background:color-mix(in srgb,var(--dk-code-text) 28%,transparent)}
-.code-lang{color:var(--dk-code-text);font-family:var(--dk-font-mono);font-size:.7rem;opacity:.65;letter-spacing:.04em;text-transform:lowercase}
+.code-lang{color:var(--dk-code-text);font-family:var(--dk-font-mono);font-size:.78rem;opacity:.9;letter-spacing:.04em;text-transform:lowercase}
 html:not([data-visual-theme="classic"]) .code-dots{display:none}
 .prose code{font-family:var(--dk-font-mono);font-size:.88em}
 .prose :not(pre)>code{background:var(--dk-surface);border:1px solid var(--dk-border);padding:.08rem .28rem;border-radius:.2rem;color:var(--dk-text);font-weight:650;line-height:1.4;hyphens:none;overflow-wrap:break-word}
 .syntax-highlight .tok-property{color:#93c5fd}.syntax-highlight .tok-keyword{color:#c4b5fd}.syntax-highlight .tok-function{color:#67e8f9}.syntax-highlight .tok-string{color:#86efac}.syntax-highlight .tok-number{color:#fcd34d}.syntax-highlight .tok-boolean{color:#f9a8d4}.syntax-highlight .tok-constant{color:#fda4af}.syntax-highlight .tok-comment{color:#94a3b8;font-style:italic}.syntax-highlight .tok-heading{color:#93c5fd;font-weight:700}.syntax-highlight .tok-code{color:#fcd34d}
-.code-bar .copy-code{margin-left:auto;min-height:2rem;padding:.3rem .55rem;border-color:#ffffff59;border-color:color-mix(in srgb,#fff 35%,transparent);border-radius:.25rem;background:#ffffff12;background:color-mix(in srgb,#fff 7%,transparent);color:inherit;font-family:var(--dk-font-mono);font-size:.7rem;line-height:1.3;letter-spacing:.01em;opacity:.78;transition:opacity .15s ease}.prose pre:hover .copy-code,.copy-code:focus-visible{opacity:1}
+.code-bar .copy-code{margin-left:auto;min-height:2rem;padding:.3rem .55rem;border-color:#ffffff59;border-color:color-mix(in srgb,#fff 35%,transparent);border-radius:.25rem;background:#ffffff12;background:color-mix(in srgb,#fff 7%,transparent);color:inherit;font-family:var(--dk-font-mono);font-size:.78rem;line-height:1.3;letter-spacing:.01em;opacity:.95;transition:opacity .15s ease}.prose pre:hover .copy-code,.copy-code:focus-visible{opacity:1}
 .table-scroll{overflow:auto;margin:1.5rem 0;border:1px solid var(--dk-border);border-radius:var(--dk-radius);-webkit-overflow-scrolling:touch;scrollbar-color:var(--dk-border) transparent;scrollbar-width:thin}
 .prose table{border-collapse:collapse;min-width:min(32rem,100%);width:100%;font-size:.9rem;line-height:1.5;font-variant-numeric:tabular-nums}
 .prose th,.prose td{border:0;border-bottom:1px solid var(--dk-border);padding:.75rem .9rem;text-align:left;vertical-align:top}
@@ -352,7 +356,13 @@ summary{cursor:pointer}
   .mobile-nav a:hover{background:var(--dk-surface);color:var(--dk-text)}
   .mobile-nav a.active{color:var(--dk-interactive);font-weight:700}
   .toc{display:none}
-  .prose h1{font-size:2.15rem}
+  .prose h1{font-size:clamp(1.85rem,7vw,2.15rem);line-height:1.18}
+  .prose h2{font-size:1.5rem;margin-top:2.5rem}
+  .prose h3{margin-top:1.8rem}
+  .prose :is(pre,.table-scroll,.admonition)+:is(h2,h3){margin-top:2.5rem}
+  .prose th,.prose td{padding:.6rem .7rem}
+  .prose th{text-wrap:balance}
+  .prose .code-bar .copy-code{min-height:2.5rem;opacity:1}
   html{scroll-padding-top:9rem}
   .prose{scroll-margin-top:9rem}
   .prose[data-homepage="false"] :is(h1,h2,h3,h4,h5,h6){scroll-margin-top:9rem}
@@ -372,7 +382,11 @@ summary{cursor:pointer}
 @media(max-width:420px){
   .brand{font-size:.9rem}
   .topbar select,button{font-size:.78rem}
-  .prose pre{padding-inline:1rem}
+  .prose pre{padding:.75rem 1rem 1rem}
+  .code-bar{left:1rem;margin-bottom:.65rem}
+  .code-dots{display:none}
+  .admonition{grid-template-columns:minmax(0,1fr);gap:.4rem;padding:.85rem 1rem}
+  .admonition>:not(strong){grid-column:1}
 }
 @media screen and (max-width:420px){.prose pre{margin-inline:-.25rem}}
 @media(hover:none){.search-control kbd{display:none}.topbar .search-control input{padding-right:.75rem}}
@@ -399,6 +413,15 @@ summary{cursor:pointer}
   .prose pre code{min-width:0}
   .prose :is(pre,.table-scroll){overflow:visible;max-height:none}
   .prose table{table-layout:fixed;min-width:0}
+  .prose th,.prose td{padding:.45rem .6rem;border-color:#888}
+  .prose thead{display:table-header-group}
+  .prose .code-bar{position:static;margin-bottom:.4rem;break-after:avoid}
+  .prose .code-dots{display:none}
+  .prose .code-lang{color:#333;opacity:1}
+  .prose .flow svg path{stroke:#222}
+  .prose .flow svg polygon{fill:#222}
+  .prose .flow svg rect{stroke:#555}
+  .prose :is(h2,h3){margin-top:1.5rem}
   .prose :is(th,td){overflow-wrap:anywhere;white-space:normal}
   .site-footer,.site-footer a{color:#000}
   .hero::before,.hero::after{display:none}
@@ -722,6 +745,27 @@ SITE_JS = r'''
     });
     bar.append(dots,language,button);block.prepend(bar);
   });
+
+  // Avoid extra tab stops when the example already fits its frame.
+  if(window.ResizeObserver){
+    const scrolling=new ResizeObserver(entries=>{
+      for(const {target} of entries){
+        const frame=target.closest('pre,.table-scroll');
+        if(frame.scrollWidth>frame.clientWidth){
+          frame.tabIndex=0;
+          frame.setAttribute('role','region');
+          frame.setAttribute('aria-label',frame.matches('pre')?'Scrollable code':'Scrollable table');
+        }else{
+          for(const attribute of ['tabindex','role','aria-label'])frame.removeAttribute(attribute);
+        }
+      }
+    });
+    document.querySelectorAll('.prose pre,.prose .table-scroll').forEach(frame=>{
+      scrolling.observe(frame);
+      const content=frame.querySelector('code,table');
+      if(content)scrolling.observe(content);
+    });
+  }
 
   const progress=document.querySelector('.reading-progress span'),header=document.querySelector('.site-header'),article=document.querySelector('main.prose');
   const pageNavigation=article?.querySelector('.page-navigation');
