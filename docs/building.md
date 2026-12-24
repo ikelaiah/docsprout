@@ -87,7 +87,7 @@ readable while you fix the source.
 ## Ship a ZIP
 
 ```bash
-docsprout build --release 1.17.0 --offline-archive dist/docsprout-docs-1.17.0.zip
+docsprout build --release 1.18.0 --offline-archive dist/docsprout-docs-1.18.0.zip
 ```
 
 The release label used for an offline archive must start with a letter or

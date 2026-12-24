@@ -77,8 +77,9 @@ the path. Paths are relative to the repository root, so a logo saved in
 
 ### `navigation page '...' does not exist`
 
-The navigation layout lists a Markdown file that is not on disk. Create the
-file or correct its path.
+Check the named section in your layout. If it lists `quickstart.md` and
+the file is `quick-start.md`, use the suggested path. When several names
+are similar, check the folder and choose the right file yourself.
 
 ### `unlisted Markdown document '...'`
 

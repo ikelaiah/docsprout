@@ -6,7 +6,7 @@ internet access for installation.
 ## Start the preview
 
 ```bash
-python -m pip install "https://github.com/ikelaiah/docsprout/archive/refs/tags/v1.17.0.zip"
+python -m pip install "https://github.com/ikelaiah/docsprout/archive/refs/tags/v1.18.0.zip"
 docsprout init
 docsprout serve
 ```

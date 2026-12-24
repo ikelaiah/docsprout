@@ -166,6 +166,44 @@ class MarkdownLayoutTests(unittest.TestCase):
                 with self.assertRaisesRegex(DocSproutError, expected):
                     load_config(root)
 
+    def test_missing_paths_suggest_only_unambiguous_siblings_in_both_layouts(self) -> None:
+        for suffix in ("md", "json"):
+            with self.subTest(suffix=suffix), tempfile.TemporaryDirectory() as temporary:
+                root = Path(temporary)
+                docs = self.make_project(root)
+                folder = docs / "setup"
+                folder.mkdir()
+                (folder / "quick-start.md").write_text("# Start", encoding="utf-8")
+                entry = {"title": "Install", "path": "setup/quickstart.md"}
+                layout = docs / f"layout.{suffix}"
+                if suffix == "md":
+                    layout.write_text("Layout-Version: 1\n# Setup\n- [Install](setup/quickstart.md)\n", encoding="utf-8")
+                else:
+                    layout.write_text(json.dumps({"schema_version": 1, "navigation": [
+                        {"title": "Setup", "pages": [entry]},
+                    ]}), encoding="utf-8")
+                with self.assertRaisesRegex(DocSproutError, r"section 'Setup'.*Did you mean 'setup/quick-start.md'") as error:
+                    load_config(root)
+                if suffix == "md":
+                    self.assertIn("layout.md:3:", str(error.exception))
+                (folder / "quick_start.md").write_text("# Another", encoding="utf-8")
+                with self.assertRaisesRegex(DocSproutError, "Create docs/setup/quickstart.md") as error:
+                    load_config(root)
+                self.assertNotIn("Did you mean", str(error.exception))
+
+    def test_json_hints_preserve_the_error_position(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            docs = self.make_project(root)
+            for malformed, hint in (
+                ('{\n"schema_version": 1 "navigation": []}', "missing comma"),
+                ('{\n"schema_version": 1,}', "trailing comma"),
+                ('{\n"navigation": }', "punctuation"),
+            ):
+                (docs / "layout.json").write_text(malformed, encoding="utf-8")
+                with self.assertRaisesRegex(DocSproutError, f"invalid JSON: .*line 2 column .*{hint}"):
+                    load_config(root)
+
     def test_unlisted_error_ignores_the_layout_file(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)

@@ -1,6 +1,6 @@
-# Qualification evidence for DocSprout v1.17.0
+# Qualification evidence for DocSprout v1.18.0
 
-While `docsprout serve` runs locally, save a new Markdown page and copy its suggested entry into `docs/layout.json` or `docs/layout.md`. Dismiss drafts to keep them out of navigation. DocSprout leaves your files untouched.
+When a navigation page is missing, DocSprout names the section and suggests a close filename in the same folder when there is one clear match. Invalid JSON now includes a repair hint alongside the line and column. No files are edited.
 
 Evidence levels: **automated** rows run in CI with their test tooling installed;
 **manual** rows are explicit review steps; **unavailable** rows are not claimed
