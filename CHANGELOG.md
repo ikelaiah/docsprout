@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 1.20.0
+
+### Changed
+
+- Run `npm run test:visual` to compare the long-form guide across four themes, two colour modes and phone and desktop widths. Chromium CI saves before and after screenshots when a comparison fails. This check adds no runtime dependencies.
+
 ## 1.19.0
 
 ### Changed

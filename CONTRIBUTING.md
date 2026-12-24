@@ -112,6 +112,7 @@ phone and desktop screenshots, including after a failed check. Screenshots
 still need a human to judge text legibility. The browser suite complements the
 [visual inspection matrix](docs/visual-fixtures.md).
 
+Run `npm run test:visual` to [compare screenshots](docs/visual-fixtures.md#compare-screenshots).
 After editing a visual style or the map example, run `npm run theme-previews`
 and review the [theme comparison](docs/visual-fixtures.md#update-the-theme-comparison).
 
