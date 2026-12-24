@@ -83,6 +83,27 @@ class MarkdownLayoutTests(unittest.TestCase):
             ])
             self.assertEqual(("root", "README.md"), (config.home_source, config.home_document))
 
+    def test_duplicate_page_across_sections_keeps_its_source_location(self) -> None:
+        for suffix in ("md", "json"):
+            with self.subTest(suffix=suffix), tempfile.TemporaryDirectory() as temporary:
+                root = Path(temporary)
+                docs = self.make_project(root)
+                layout = docs / f"layout.{suffix}"
+                if suffix == "md":
+                    layout.write_text(
+                        "Layout-Version: 1\n# A\n- [Home](index.md)\n# B\n## Group\n  - [Again](index.md)\n",
+                        encoding="utf-8",
+                    )
+                else:
+                    entry = {"title": "Home", "path": "index.md"}
+                    layout.write_text(json.dumps({"schema_version": 1, "navigation": [
+                        {"title": "A", "pages": [entry]},
+                        {"title": "B", "pages": [{"title": "Group", "pages": [entry]}]},
+                    ]}), encoding="utf-8")
+                with self.assertRaisesRegex(DocSproutError, "index.md.*appears more than once") as error:
+                    load_config(root)
+                self.assertIn("layout.md:6:" if suffix == "md" else "layout.json:", str(error.exception))
+
     def test_rejects_both_layouts(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)

@@ -3,14 +3,14 @@
 ## Update a 1.x site
 
 ```bash
-python -m pip install --upgrade "https://github.com/ikelaiah/docsprout/archive/refs/tags/v1.20.0.zip"
+python -m pip install --upgrade "https://github.com/ikelaiah/docsprout/archive/refs/tags/v1.21.0.zip"
 docsprout check
 docsprout audit
 docsprout build
 ```
 
 Keep your existing Markdown and configuration. Restart any running preview.
-If you use the reusable Pages workflow, update its pin to `@v1.20.0`.
+If you use the reusable Pages workflow, update its pin to `@v1.21.0`.
 Review [changes by release](https://github.com/ikelaiah/docsprout/releases).
 
 ## DocKit to DocSprout (1.x rebrand)
