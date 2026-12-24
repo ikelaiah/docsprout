@@ -1,6 +1,6 @@
-# Qualification evidence for DocSprout v1.16.0
+# Qualification evidence for DocSprout v1.17.0
 
-Run `docsprout audit --report` and open `build/audit.html` for errors, warnings, source locations, suggested fixes and unpublished filenames. Add `--writing` for optional editorial checks. Keep the report private.
+While `docsprout serve` runs locally, save a new Markdown page and copy its suggested entry into `docs/layout.json` or `docs/layout.md`. Dismiss drafts to keep them out of navigation. DocSprout leaves your files untouched.
 
 Evidence levels: **automated** rows run in CI with their test tooling installed;
 **manual** rows are explicit review steps; **unavailable** rows are not claimed

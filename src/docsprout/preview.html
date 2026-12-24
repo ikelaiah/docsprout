@@ -1,5 +1,5 @@
 <style>
-  .docsprout-preview-error {
+  .docsprout-preview-error, .docsprout-preview-page {
     position: fixed;
     z-index: var(--dk-z-results);
     inset: auto 1rem 1rem;
@@ -19,19 +19,57 @@
   }
   .docsprout-preview-error button { float: right; margin-inline-start: .75rem; }
   .docsprout-preview-error div { margin-top: .3rem; font-family: var(--dk-font-mono); }
-  @media print { .docsprout-preview-error { display: none; } }
+  .docsprout-preview-page code { display: block; margin: .5rem 0; white-space: pre-wrap; user-select: all; }
+  .docsprout-preview-page button { padding: .4rem .75rem; }
+  @media print { .docsprout-preview-error, .docsprout-preview-page { display: none; } }
 </style>
 <div class="docsprout-preview-error" hidden>
   <button type="button">Dismiss</button>
   <strong>Showing the last successful build</strong>
   <div role="alert"></div>
 </div>
+<aside class="docsprout-preview-page" aria-label="New page" hidden>
+  <div role="status"></div>
+  <code></code>
+  <button type="button">Copy entry</button>
+  <button type="button">Dismiss</button>
+</aside>
 <script data-preview-revision="{{revision}}">
 (() => {
   const revision = document.currentScript.dataset.previewRevision;
   const notice = document.querySelector('.docsprout-preview-error');
   const detail = notice.querySelector('[role="alert"]');
   notice.querySelector('button').addEventListener('click', () => { notice.hidden = true; });
+
+  const panel = document.querySelector('.docsprout-preview-page');
+  const [copy, dismiss] = panel.querySelectorAll('button');
+  const entry = panel.querySelector('code');
+  const dismissed = history.state?.dismissedPages || [];
+
+  function showSuggestion(items) {
+    const item = items.find(candidate => !dismissed.includes(candidate.id));
+    panel.hidden = !item;
+    if (!item || panel.dataset.id === item.id) return;
+    panel.dataset.id = item.id;
+    panel.querySelector('[role="status"]').textContent =
+      'New page detected. To publish it, add this entry to ' + item.layout;
+    entry.textContent = item.entry;
+    copy.textContent = 'Copy entry';
+    dismiss.onclick = () => {
+      dismissed.push(item.id);
+      history.replaceState({...history.state, dismissedPages: dismissed}, '');
+      showSuggestion(items);
+    };
+    copy.onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(item.entry);
+        copy.textContent = 'Copied';
+      } catch {
+        window.getSelection().selectAllChildren(entry);
+        copy.textContent = 'Use your device’s Copy command';
+      }
+    };
+  }
 
   // Track a section even when an edit adds lines above the current viewport.
   function reload() {
@@ -72,6 +110,7 @@
         return;
       }
       const message = status.error || '';
+      showSuggestion(message ? [] : status.suggestions || []);
       if (message !== detail.textContent) {
         notice.hidden = !message;
         detail.textContent = message;

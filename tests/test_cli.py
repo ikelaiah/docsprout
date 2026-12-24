@@ -282,6 +282,47 @@ class CliTests(unittest.TestCase):
             self.assertTrue(preview.rebuild_if_changed())
             self.assertIn("Updated after retry", (root / "build" / "docs-site" / "index.html").read_text(encoding="utf-8"))
 
+    def test_preview_suggests_only_new_unpublished_pages(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            main(["init", "--root", temporary])
+            docs = root / "docs"
+            (docs / "old.md").write_text("# Private", encoding="utf-8")
+            output = root / "build/docs-site"
+            preview = _PreviewBuilder(root=root, output=output, release="preview")
+            shared = _PreviewBuilder(root=root, output=root / "build/shared", release="preview", local=False)
+            preview.build_initial()
+            shared.build_initial()
+            (docs / "guides").mkdir()
+            page = docs / "guides/start.md"
+            page.write_text('# Get "started"', encoding="utf-8")
+            draft = docs / "draft.md"
+            draft.write_text("# Draft", encoding="utf-8")
+            preview.poll()
+            shared.poll()
+            self.assertEqual([], json.loads(shared.status())["suggestions"])
+            suggestions = json.loads(preview.status())["suggestions"]
+            self.assertEqual(2, len(suggestions))
+            entry = json.loads(suggestions[1]["entry"])
+            self.assertEqual({"title": 'Get "started"', "path": "guides/start.md"}, entry)
+            self.assertNotIn("guides/start.md", (output / "index.html").read_text(encoding="utf-8"))
+            self.assertFalse((output / "guides/start.html").exists())
+            draft.rename(docs / "later.md")
+            layout = docs / "layout.json"
+            config = json.loads(layout.read_text(encoding="utf-8"))
+            layout.write_text("{", encoding="utf-8")
+            preview.poll()
+            self.assertTrue(json.loads(preview.status())["error"])
+            config["navigation"][0]["pages"].append(entry)
+            layout.write_text(json.dumps(config), encoding="utf-8")
+            preview.poll()
+            self.assertTrue((output / "guides/start.html").exists())
+            remaining, = json.loads(preview.status())["suggestions"]
+            self.assertEqual("later.md", json.loads(remaining["entry"])["path"])
+            (docs / "later.md").unlink()
+            preview.poll()
+            self.assertEqual([], json.loads(preview.status())["suggestions"])
+
     def test_preview_reports_an_unchanged_failure_once_and_its_recovery(self) -> None:
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
