@@ -73,7 +73,16 @@ def _reject_unknown_fields(
 def _read_json(path: Path) -> dict:
     try:
         value = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError) as error:
+    except json.JSONDecodeError as error:
+        hint = "Check the punctuation and quotes near this position."
+        if error.msg == "Expecting ',' delimiter":
+            hint = "Check for a missing comma after the previous value."
+        elif "trailing comma" in error.msg:
+            hint = "Remove the trailing comma after the last item."
+        elif error.msg.startswith("Expecting property name"):
+            hint = "Use double quotes around keys and remove any trailing comma."
+        raise DocSproutError(f"{path}: invalid JSON: {error}. {hint}") from error
+    except (OSError, UnicodeError) as error:
         raise DocSproutError(f"{path}: invalid JSON: {error}") from error
     if not isinstance(value, dict):
         raise DocSproutError(f"{path}: expected a JSON object")
@@ -89,6 +98,31 @@ def safe_document_path(value: object, source_name: str) -> str:
     if any(part in {"", ".", ".."} for part in path.parts) or path.suffix.lower() != ".md":
         raise DocSproutError(f"{source_name}: invalid Markdown path {value!r}")
     return path.as_posix()
+
+
+def missing_page_message(docs: Path, path: str, section: str, *, root_readme: bool) -> str:
+    """Offer a correction only for a single close match in the expected folder."""
+    location = "README.md" if root_readme else f"docs/{path}"
+    message = f"navigation page {path!r} does not exist in section {section!r}."
+    fallback = f"{message} Create {location} or correct its path."
+    if root_readme:
+        return fallback
+    expected = docs / path
+    try:
+        if not expected.parent.resolve().is_relative_to(docs.resolve()):
+            return fallback
+        candidates = [
+            item.name for item in expected.parent.glob("*.md")
+            if item != docs / "layout.md" and not item.is_symlink() and item.is_file()
+        ]
+    except (OSError, RuntimeError):
+        # An unreadable folder should not mask the original path error.
+        return fallback
+    matches = difflib.get_close_matches(expected.name, candidates, n=2, cutoff=0.8)
+    if len(matches) != 1:
+        return fallback
+    suggestion = Path(path).with_name(matches[0]).as_posix()
+    return f"{message} Did you mean {suggestion!r}? Update the path or create {location}."
 
 
 def page_source_path(root: Path, page: Page) -> Path:
@@ -355,11 +389,8 @@ def load_config(root: Path, *, require_listed_documents: bool = True) -> SiteCon
             raise DocSproutError(f"{layout_path}: repository-root source only supports README.md")
         page = Page(path, entry["title"], section_title, source, subsection)
         if not page_source_path(root, page).is_file():
-            location = "README.md" if source == "root" else f"docs/{path}"
-            raise DocSproutError(
-                f"{layout_path}: navigation page {path!r} does not exist. "
-                f"Create {location} or correct its path."
-            )
+            message = missing_page_message(docs, path, section_title, root_readme=source == "root")
+            raise DocSproutError(f"{layout_path}: {message}")
         if any(page.path == path and page.source == source for page in pages):
             location = f"repository-root {path}" if source == "root" else f"docs/{path}"
             raise DocSproutError(f"{layout_path}: navigation page {location!r} appears more than once")

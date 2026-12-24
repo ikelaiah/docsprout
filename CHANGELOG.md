@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 1.18.0
+
+### Added
+
+- When a navigation page is missing, DocSprout names the section and suggests a close filename in the same folder when there is one clear match. Invalid JSON now includes a repair hint alongside the line and column. No files are edited.
+
 ## 1.17.0
 
 ### Added

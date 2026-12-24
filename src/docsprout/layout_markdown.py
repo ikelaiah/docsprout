@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-from .config import safe_document_path
+from .config import missing_page_message, safe_document_path
 from .errors import DocSproutError
 
 
@@ -116,7 +116,9 @@ def read_markdown_layout(path: Path) -> dict:
                 entry = {"title": title, "path": document}
             source_path = path.parent.parent / "README.md" if entry.get("source") == "root" else path.parent / entry["path"]
             if not source_path.is_file():
-                fail(number, f"navigation page {target!r} does not exist")
+                fail(number, missing_page_message(
+                    path.parent, target, section["title"], root_readme=entry.get("source") == "root",
+                ))
             identity = (entry.get("source", "docs"), entry["path"])
             if identity in seen_pages:
                 fail(number, f"navigation page {target!r} appears more than once")
