@@ -4,6 +4,7 @@
   "description": "Optional cross-browser reader checks for DocSprout",
   "scripts": {
     "theme-previews": "node scripts/theme-previews.mjs",
+    "test:visual": "node tests/visual_regression.mjs",
     "test:browser": "node tests/browser_reader.mjs"
   },
   "devDependencies": {

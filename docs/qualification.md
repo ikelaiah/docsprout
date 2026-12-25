@@ -1,6 +1,6 @@
-# Qualification evidence for DocSprout v1.19.0
+# Qualification evidence for DocSprout v1.20.0
 
-All four themes give small screens more room for prose and callouts. Wide tables and code samples support keyboard scrolling, and the Copy code button stays in reach as you scroll. Printed pages use clearer table rules, diagram arrows and code labels.
+Run `npm run test:visual` to compare the long-form guide across four themes, two colour modes and phone and desktop widths. Chromium CI saves before and after screenshots when a comparison fails. This check adds no runtime dependencies.
 
 Evidence levels: **automated** rows run in CI with their test tooling installed;
 **manual** rows are explicit review steps; **unavailable** rows are not claimed

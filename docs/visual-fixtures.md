@@ -102,6 +102,19 @@ The fixture is also the maintained [custom CSS](custom-css.md) example: its
 loads it after DocSprout's styles, and CI builds the fixture on every change, so
 the safe inclusion mechanism is always exercised.
 
+## Compare screenshots
+
+Run `npm run test:visual` with Chromium installed and a full Git checkout.
+It compares the current long-form fixture with the last commit that changed
+`docs/assets/theme-previews/`. Both builds use the same browser and fonts.
+It allows a one-level rounding difference per colour channel.
+The check covers all four themes in Light and Dark at 360 and 1440 pixels.
+
+For a mismatch, open the matching `-before.png` and `-after.png` files in
+`build/reader-artifacts/visual/` or the Chromium CI artifact. Review the
+differences before committing new previews. A commit that updates the preview
+images also sets the next comparison baseline.
+
 ## Update the theme comparison
 
 The [theme guide](themes.md) shows **Scale a map** from

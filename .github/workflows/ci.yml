@@ -115,6 +115,8 @@ jobs:
         browser: [chromium, firefox, webkit]
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: ${{ matrix.browser == 'chromium' && '0' || '1' }}
       - uses: actions/setup-python@v7
         with:
           python-version: '3.13'
@@ -134,6 +136,9 @@ jobs:
         env:
           DOCSPROUT_BROWSER: ${{ matrix.browser }}
           DEBUG: 'pw:browser*'
+      - name: Compare theme screenshots
+        if: matrix.browser == 'chromium'
+        run: npm run test:visual
       - uses: actions/upload-artifact@v7
         if: always()
         with:
