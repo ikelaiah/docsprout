@@ -8,7 +8,10 @@ import re
 from pathlib import Path
 from urllib.parse import urlsplit
 
+from .documents import page_source_path as page_source_path, page_source_reference as page_source_reference
+from .documents import require_page_file, safe_document_path
 from .errors import DocSproutError
+from .layout_markdown import read_markdown_layout
 from .models import Homepage, Page, SiteConfig
 from .palette import derive_palette
 
@@ -89,58 +92,6 @@ def _read_json(path: Path) -> dict:
     if value.get("schema_version") != 1:
         raise DocSproutError(f"{path}: only schema version 1 is supported; consult the migration guide before changing schema_version")
     return value
-
-
-def safe_document_path(value: object, source_name: str) -> str:
-    if not isinstance(value, str) or not value or Path(value).is_absolute():
-        raise DocSproutError(f"{source_name}: path must be a non-empty relative path")
-    path = Path(value)
-    if any(part in {"", ".", ".."} for part in path.parts) or path.suffix.lower() != ".md":
-        raise DocSproutError(f"{source_name}: invalid Markdown path {value!r}")
-    return path.as_posix()
-
-
-def missing_page_message(docs: Path, path: str, section: str, *, root_readme: bool) -> str:
-    """Offer a correction only for a single close match in the expected folder."""
-    location = "README.md" if root_readme else f"docs/{path}"
-    message = f"navigation page {path!r} does not exist in section {section!r}."
-    fallback = f"{message} Create {location} or correct its path."
-    if root_readme:
-        return fallback
-    expected = docs / path
-    try:
-        if not expected.parent.resolve().is_relative_to(docs.resolve()):
-            return fallback
-        candidates = [
-            item.name for item in expected.parent.glob("*.md")
-            if item != docs / "layout.md" and not item.is_symlink() and item.is_file()
-        ]
-    except (OSError, RuntimeError):
-        # An unreadable folder should not mask the original path error.
-        return fallback
-    matches = difflib.get_close_matches(expected.name, candidates, n=2, cutoff=0.8)
-    if len(matches) != 1:
-        return fallback
-    suggestion = Path(path).with_name(matches[0]).as_posix()
-    return f"{message} Did you mean {suggestion!r}? Update the path or create {location}."
-
-
-def page_source_path(root: Path, page: Page) -> Path:
-    """Return the only allowed source location for a configured page."""
-    candidate = root / "README.md" if page.source == "root" else root / "docs" / page.path
-    resolved_root = root.resolve()
-    try:
-        resolved = candidate.resolve()
-    except OSError as error:
-        raise DocSproutError(f"Unsafe documentation source {candidate}") from error
-    if not resolved.is_relative_to(resolved_root):
-        raise DocSproutError(f"Unsafe documentation source outside the repository root: {candidate}")
-    return resolved
-
-
-def page_source_reference(page: Page) -> str:
-    """Return the repository-relative path used for safe Markdown linking."""
-    return "README.md" if page.source == "root" else f"docs/{page.path}"
 
 
 def _home_page(paths: list[str]) -> str:
@@ -291,6 +242,94 @@ def resolve_config_path(docs: Path) -> Path | None:
     return None
 
 
+def _navigation_children(item: dict, kind: str, layout_path: Path) -> tuple[list, bool]:
+    label = f"{layout_path}: navigation {kind} {item['title']!r}"
+    expanded = item.get("expanded", False)
+    if not isinstance(expanded, bool):
+        raise DocSproutError(
+            f"{label} field 'expanded' must be a boolean. "
+            f"Use true to start the {kind} expanded or false (the default) to start it collapsed."
+        )
+    entries = item.get("pages")
+    if not isinstance(entries, list) or not entries:
+        raise DocSproutError(f"{label} needs pages. Add at least one page entry or remove the {kind}.")
+    return entries, expanded
+
+
+def _navigation_pages(
+    root: Path, layout_path: Path, navigation: list,
+) -> tuple[tuple[Page, ...], tuple[str, ...], tuple[tuple[str, str], ...]]:
+    pages: dict[tuple[str, str], Page] = {}
+    expanded_sections: list[str] = []
+    expanded_groups: list[tuple[str, str]] = []
+
+    def _add_listed_page(entry: dict, section_title: str, subsection: str | None) -> None:
+        path = safe_document_path(entry.get("path"), f"{layout_path}: navigation page")
+        source = entry.get("source", "docs")
+        if source not in {"docs", "root"}:
+            raise DocSproutError(f"{layout_path}: navigation page source must be 'docs' or 'root'")
+        if source == "root" and path != "README.md":
+            raise DocSproutError(f"{layout_path}: repository-root source only supports README.md")
+        page = Page(path, entry["title"], section_title, source, subsection)
+        # The outline parser already checked each file at its original line.
+        if layout_path.suffix != ".md":
+            require_page_file(root, page, str(layout_path))
+        if (source, path) in pages:
+            location = f"repository-root {path}" if source == "root" else f"docs/{path}"
+            raise DocSproutError(f"{layout_path}: navigation page {location!r} appears more than once")
+        pages[source, path] = page
+
+    for section in navigation:
+        if not isinstance(section, dict) or not isinstance(section.get("title"), str) or not section["title"].strip():
+            raise DocSproutError(f"{layout_path}: each navigation section needs a non-empty title")
+        _reject_unknown_fields(section, SECTION_FIELDS, f"navigation.{section.get('title')}", layout_path)
+        entries, expanded = _navigation_children(section, "section", layout_path)
+        if expanded and section["title"] not in expanded_sections:
+            expanded_sections.append(section["title"])
+        group_titles: set[str] = set()
+        for entry in entries:
+            if not isinstance(entry, dict) or not isinstance(entry.get("title"), str) or not entry["title"].strip():
+                raise DocSproutError(f"{layout_path}: navigation entry needs a non-empty title")
+            has_path = "path" in entry
+            has_pages = "pages" in entry
+            if has_path and has_pages:
+                raise DocSproutError(
+                    f"{layout_path}: navigation entry {entry['title']!r} has both 'path' and 'pages'. "
+                    "Use 'path' for a page or 'pages' for a collapsible group, not both."
+                )
+            if has_pages:
+                _reject_unknown_fields(entry, GROUP_FIELDS, f"navigation.{section['title']}", layout_path)
+                group_title = entry["title"]
+                if group_title in group_titles:
+                    raise DocSproutError(
+                        f"{layout_path}: navigation group {group_title!r} appears more than once in section {section['title']!r}. "
+                        "Use a unique group title within the section."
+                    )
+                group_titles.add(group_title)
+                sub_entries, group_expanded = _navigation_children(entry, "group", layout_path)
+                if group_expanded and (section["title"], group_title) not in expanded_groups:
+                    expanded_groups.append((section["title"], group_title))
+                for sub in sub_entries:
+                    if not isinstance(sub, dict) or not isinstance(sub.get("title"), str) or not sub["title"].strip():
+                        raise DocSproutError(f"{layout_path}: navigation page needs a non-empty title")
+                    if "pages" in sub:
+                        raise DocSproutError(
+                            f"{layout_path}: navigation page {sub.get('title')!r} must not contain nested 'pages'. "
+                            "Groups support only one level of child pages."
+                        )
+                    _reject_unknown_fields(sub, PAGE_FIELDS, f"navigation.{section['title']}.{group_title}", layout_path)
+                    _add_listed_page(sub, section["title"], group_title)
+            elif has_path:
+                _reject_unknown_fields(entry, PAGE_FIELDS, f"navigation.{section['title']}.pages", layout_path)
+                _add_listed_page(entry, section["title"], None)
+            else:
+                raise DocSproutError(
+                    f"{layout_path}: navigation entry {entry['title']!r} needs either 'path' or 'pages'. "
+                    "Use 'path' for a page or 'pages' with child page entries for a collapsible group."
+                )
+    return tuple(pages.values()), tuple(expanded_sections), tuple(expanded_groups)
+
+
 def load_config(root: Path, *, require_listed_documents: bool = True) -> SiteConfig:
     """Load configuration, optionally applying current navigation completeness rules."""
     docs = root / "docs"
@@ -364,8 +403,6 @@ def load_config(root: Path, *, require_listed_documents: bool = True) -> SiteCon
     if not layout_path.exists():
         raise DocSproutError(f"{layout_path}: required for modern documentation")
     if layout_path.suffix == ".md":
-        from .layout_markdown import read_markdown_layout
-
         layout = read_markdown_layout(layout_path)
     else:
         layout = _read_json(layout_path)
@@ -376,96 +413,7 @@ def load_config(root: Path, *, require_listed_documents: bool = True) -> SiteCon
     navigation = layout.get("navigation")
     if not isinstance(navigation, list) or not navigation:
         raise DocSproutError(f"{layout_path}: field 'navigation' must be a non-empty list")
-    pages: list[Page] = []
-    expanded_sections: list[str] = []
-    expanded_groups: list[tuple[str, str]] = []
-
-    def _add_listed_page(entry: dict, section_title: str, subsection: str | None) -> None:
-        path = safe_document_path(entry.get("path"), f"{layout_path}: navigation page")
-        source = entry.get("source", "docs")
-        if source not in {"docs", "root"}:
-            raise DocSproutError(f"{layout_path}: navigation page source must be 'docs' or 'root'")
-        if source == "root" and path != "README.md":
-            raise DocSproutError(f"{layout_path}: repository-root source only supports README.md")
-        page = Page(path, entry["title"], section_title, source, subsection)
-        if not page_source_path(root, page).is_file():
-            message = missing_page_message(docs, path, section_title, root_readme=source == "root")
-            raise DocSproutError(f"{layout_path}: {message}")
-        if any(page.path == path and page.source == source for page in pages):
-            location = f"repository-root {path}" if source == "root" else f"docs/{path}"
-            raise DocSproutError(f"{layout_path}: navigation page {location!r} appears more than once")
-        pages.append(page)
-
-    for section in navigation:
-        if not isinstance(section, dict) or not isinstance(section.get("title"), str) or not section["title"].strip():
-            raise DocSproutError(f"{layout_path}: each navigation section needs a non-empty title")
-        _reject_unknown_fields(section, SECTION_FIELDS, f"navigation.{section.get('title')}", layout_path)
-        expanded = section.get("expanded", False)
-        if not isinstance(expanded, bool):
-            raise DocSproutError(
-                f"{layout_path}: navigation section {section['title']!r} field 'expanded' must be a boolean. "
-                "Use true to start the section expanded or false (the default) to start it collapsed."
-            )
-        if expanded and section["title"] not in expanded_sections:
-            expanded_sections.append(section["title"])
-        entries = section.get("pages")
-        if not isinstance(entries, list) or not entries:
-            raise DocSproutError(
-                f"{layout_path}: navigation section {section['title']!r} needs pages. "
-                "Add at least one page entry or remove the section."
-            )
-        group_titles: set[str] = set()
-        for entry in entries:
-            if not isinstance(entry, dict) or not isinstance(entry.get("title"), str) or not entry["title"].strip():
-                raise DocSproutError(f"{layout_path}: navigation entry needs a non-empty title")
-            has_path = "path" in entry
-            has_pages = "pages" in entry
-            if has_path and has_pages:
-                raise DocSproutError(
-                    f"{layout_path}: navigation entry {entry['title']!r} has both 'path' and 'pages'. "
-                    "Use 'path' for a page or 'pages' for a collapsible group, not both."
-                )
-            if has_pages:
-                _reject_unknown_fields(entry, GROUP_FIELDS, f"navigation.{section['title']}", layout_path)
-                group_title = entry["title"]
-                if group_title in group_titles:
-                    raise DocSproutError(
-                        f"{layout_path}: navigation group {group_title!r} appears more than once in section {section['title']!r}. "
-                        "Use a unique group title within the section."
-                    )
-                group_titles.add(group_title)
-                group_expanded = entry.get("expanded", False)
-                if not isinstance(group_expanded, bool):
-                    raise DocSproutError(
-                        f"{layout_path}: navigation group {group_title!r} field 'expanded' must be a boolean. "
-                        "Use true to start the group expanded or false (the default) to start it collapsed."
-                    )
-                if group_expanded and (section["title"], group_title) not in expanded_groups:
-                    expanded_groups.append((section["title"], group_title))
-                sub_entries = entry.get("pages")
-                if not isinstance(sub_entries, list) or not sub_entries:
-                    raise DocSproutError(
-                        f"{layout_path}: navigation group {group_title!r} needs pages. "
-                        "Add at least one page entry or remove the group."
-                    )
-                for sub in sub_entries:
-                    if not isinstance(sub, dict) or not isinstance(sub.get("title"), str) or not sub["title"].strip():
-                        raise DocSproutError(f"{layout_path}: navigation page needs a non-empty title")
-                    if "pages" in sub:
-                        raise DocSproutError(
-                            f"{layout_path}: navigation page {sub.get('title')!r} must not contain nested 'pages'. "
-                            "Groups support only one level of child pages."
-                        )
-                    _reject_unknown_fields(sub, PAGE_FIELDS, f"navigation.{section['title']}.{group_title}", layout_path)
-                    _add_listed_page(sub, section["title"], group_title)
-            elif has_path:
-                _reject_unknown_fields(entry, PAGE_FIELDS, f"navigation.{section['title']}.pages", layout_path)
-                _add_listed_page(entry, section["title"], None)
-            else:
-                raise DocSproutError(
-                    f"{layout_path}: navigation entry {entry['title']!r} needs either 'path' or 'pages'. "
-                    "Use 'path' for a page or 'pages' with child page entries for a collapsible group."
-                )
+    pages, expanded_sections, expanded_groups = _navigation_pages(root, layout_path, navigation)
     listed_paths = {page.path for page in pages if page.source == "docs"}
     unlisted_paths = sorted(
         path.relative_to(docs).as_posix() for path in docs.rglob("*.md")
@@ -531,10 +479,10 @@ def load_config(root: Path, *, require_listed_documents: bool = True) -> SiteCon
         accent=accent, accent_secondary=secondary, theme_style=theme_style, style_picker=style_picker, content_width=content_width,
         banner=banner_path,
         banner_alt=banner.get("alt") if banner else None, logo=logo, footer=footer.strip() if footer else None,
-        project_links=tuple(project_links), pages=tuple(pages),
+        project_links=tuple(project_links), pages=pages,
         legacy=False, home_document=home, home_source=home_source, homepage=homepage,
         custom_css=custom_css, excluded_documents=excluded_documents,
         config_filename=primary.name, palette=palette,
-        expanded_sections=tuple(expanded_sections),
-        expanded_groups=tuple(expanded_groups),
+        expanded_sections=expanded_sections,
+        expanded_groups=expanded_groups,
     )

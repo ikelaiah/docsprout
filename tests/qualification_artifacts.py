@@ -28,7 +28,7 @@ def _check_wheel(path: Path, version: str, failures: list[str]) -> int:
         prefix = f"docsprout-{version}.dist-info/"
         expected_modules = (
             "__init__.py", "__main__.py", "archive.py", "assets.py", "audit.py",
-            "build.py", "cli.py", "config.py", "discovery.py", "errors.py",
+            "build.py", "cli.py", "config.py", "discovery.py", "documents.py", "errors.py",
             "github_pages.py", "highlight.py", "layout_markdown.py", "markdown.py", "models.py",
             "diagrams.py", "manual.py", "report.py", "preview.py", "safety.py", "versions.py",
         )

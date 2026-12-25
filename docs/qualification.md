@@ -1,6 +1,6 @@
-# Qualification evidence for DocSprout v1.20.0
+# Qualification evidence for DocSprout v1.21.0
 
-Run `npm run test:visual` to compare the long-form guide across four themes, two colour modes and phone and desktop widths. Chromium CI saves before and after screenshots when a comparison fails. This check adds no runtime dependencies.
+JSON and Markdown layouts now share page path checks. The Markdown parser tracks listed pages once, and sections and groups share validation rules. Existing layouts, configuration keys and output paths stay the same.
 
 Evidence levels: **automated** rows run in CI with their test tooling installed;
 **manual** rows are explicit review steps; **unavailable** rows are not claimed

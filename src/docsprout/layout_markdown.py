@@ -5,8 +5,9 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-from .config import missing_page_message, safe_document_path
+from .documents import require_page_file, safe_document_path
 from .errors import DocSproutError
+from .models import Page
 
 
 _PAGE = re.compile(r"^- \[((?:\\.|[^\\\]])+)\]\((<[^<>]+>|(?:\\.|[^\\)])+)\)$")
@@ -31,7 +32,6 @@ def read_markdown_layout(path: Path) -> dict:
     group: dict | None = None
     section_line = 0
     group_line = 0
-    seen_pages: set[tuple[str, str]] = set()
     listed_sources: set[tuple[str, str]] = set()
     started = False
 
@@ -114,15 +114,11 @@ def read_markdown_layout(path: Path) -> dict:
                 if document == "layout.md":
                     fail(number, "layout.md is configuration and cannot be a navigation page")
                 entry = {"title": title, "path": document}
-            source_path = path.parent.parent / "README.md" if entry.get("source") == "root" else path.parent / entry["path"]
-            if not source_path.is_file():
-                fail(number, missing_page_message(
-                    path.parent, target, section["title"], root_readme=entry.get("source") == "root",
-                ))
-            identity = (entry.get("source", "docs"), entry["path"])
-            if identity in seen_pages:
+            page = Page(entry["path"], title, section["title"], entry.get("source", "docs"))
+            require_page_file(path.parent.parent, page, f"{path}:{number}")
+            identity = (page.source, page.path)
+            if identity in listed_sources:
                 fail(number, f"navigation page {target!r} appears more than once")
-            seen_pages.add(identity)
             listed_sources.add(identity)
             (group if indent else section)["pages"].append(entry)
             continue

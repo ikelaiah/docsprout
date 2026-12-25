@@ -386,7 +386,8 @@ class CliTests(unittest.TestCase):
             root = Path(temporary)
             preview = _PreviewBuilder(root=root, output=root / "build" / "docs-site", release="preview")
             self.assertEqual(
-                {"assets.py", "build.py", "config.py", "highlight.py", "markdown.py", "palette.py"},
+                {"assets.py", "build.py", "config.py", "documents.py", "highlight.py",
+                 "layout_markdown.py", "markdown.py", "palette.py"},
                 {path.name for path in preview._renderer_sources},
             )
 

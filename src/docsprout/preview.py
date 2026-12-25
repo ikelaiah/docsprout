@@ -21,7 +21,7 @@ from .versions import load_manifest
 # Rendering modules the preview watches and reloads, in dependency order.
 # errors and models are deliberately absent: their exception and dataclass
 # identities are shared across modules and must never be reloaded mid-flight.
-RENDERER_MODULES = ("assets", "palette", "highlight", "config", "markdown", "build")
+RENDERER_MODULES = ("assets", "palette", "highlight", "documents", "layout_markdown", "config", "markdown", "build")
 
 
 def _navigation_entry(docs: Path, path: str, markdown: bool) -> str | None:

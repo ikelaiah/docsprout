@@ -34,6 +34,7 @@ docsprout build --output build/docs-site
 | --- | --- | --- |
 | `docsprout/cli.py` | command surface and `init`/`serve`/`doctor` orchestration | `test_cli`, `test_qualification_cli` |
 | `docsprout/preview.py` and `preview.html` | local rebuilds, live refresh and browser diagnostics | `test_cli`, `test_qualification_cli`, `browser_reader.mjs` |
+| `docsprout/documents.py` | safe page paths and missing-file suggestions | `test_config`, `test_layout_markdown` |
 | `docsprout/config.py` | configuration discovery, validation and the legacy `dockit.json` filename | `test_config`, `test_compatibility_corpus` |
 | `docsprout/build.py` | page rendering, routes, assets and the search index | `test_build`, `test_route_collisions` |
 | `docsprout/markdown.py` | safe Markdown subset and heading slugs | `test_markdown` |

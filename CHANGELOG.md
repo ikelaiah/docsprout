@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 1.21.0
+
+### Changed
+
+- JSON and Markdown layouts now share page path checks. The Markdown parser tracks listed pages once, and sections and groups share validation rules. Existing layouts, configuration keys and output paths stay the same.
+
 ## 1.20.0
 
 ### Changed
