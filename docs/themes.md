@@ -22,6 +22,9 @@ it at full size.
   [![Glassmorphic in light mode with a cool tint and rounded code panel](assets/theme-previews/glassmorphic-light.png)](assets/theme-previews/glassmorphic-light.png)
   [![Glassmorphic in dark mode with a deep blue background and soft highlights](assets/theme-previews/glassmorphic-dark.png)](assets/theme-previews/glassmorphic-dark.png)
 
+On narrow screens, Tab to a wide table or code sample and use the arrow
+keys to scroll across it. The copy button stays in view.
+
 ## Set your style
 
 Use the **Style** menu to try a style on this whole page. To use it in your
@@ -43,7 +46,7 @@ section, edit just the settings you want to change.
 ```
 
 Save the file and [preview your site](building.md#preview-while-you-write).
-The [single-version example](https://github.com/ikelaiah/docsprout/tree/v1.18.0/examples/single-version)
+The [single-version example](https://github.com/ikelaiah/docsprout/tree/v1.19.0/examples/single-version)
 also uses Paper. To add a logo or banner, follow the
 [customisation guide](configuration.md#changing-colours-logo-and-presentation).
 
@@ -103,7 +106,7 @@ hexadecimal values:
 Test custom colours in both Light and Dark mode. Links, selected navigation and
 keyboard focus must remain easy to see. A preset is safer when you are unsure.
 The maintained
-[minimal example](https://github.com/ikelaiah/docsprout/tree/v1.18.0/examples/minimal)
+[minimal example](https://github.com/ikelaiah/docsprout/tree/v1.19.0/examples/minimal)
 uses the exact teal values shown above; its built links, selected navigation
 and focus state use that accent.
 

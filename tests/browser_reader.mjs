@@ -420,8 +420,24 @@ async function checkAccessibilityAndLayouts(browser, browserName, baseUrl, brows
         assert.equal(await mobileNavigation.evaluate(details => details.open), false, `${browserName}/${width}: keyboard closes navigation`);
       }
     }
+    await page.setViewportSize({width: 320, height: 760});
+    await page.goto(new URL('markdown-showcase.html', baseUrl).href);
+    const code = page.getByRole('region', {name: 'Scrollable code'}).first();
+    await code.focus();
+    const copy = code.locator('.copy-code');
+    const start = (await copy.boundingBox()).x;
+    await page.keyboard.press('ArrowRight');
+    await page.waitForFunction(() => document.activeElement.scrollLeft > 0);
+    assert.ok(Math.abs((await copy.boundingBox()).x - start) < 2, 'Copy stays visible while code scrolls');
+    const callout = page.locator('main .admonition').first();
+    // Measure both edges in one frame while the browser scrolls the focused code into view.
+    const gap = await callout.evaluate(element =>
+      element.querySelector('p').getBoundingClientRect().top - element.querySelector('strong').getBoundingClientRect().bottom);
+    assert.ok(gap >= 0, 'Mobile callout text uses its own row');
     await context.clearCookies();
     await page.emulateMedia({media: 'print'});
+    assert.equal(await page.locator('main .code-dots').first().isVisible(), false, 'Print omits decoration');
+    assert.equal(await page.locator('main .code-bar').first().evaluate(bar => getComputedStyle(bar).position), 'static');
     assert.equal(await page.locator('.toc').isVisible(), false, 'Print hides screen navigation');
     assert.equal(await page.locator('main h2').first().evaluate(h => getComputedStyle(h).breakAfter), 'avoid');
     assert.equal(await page.locator('main p').first().evaluate(p => getComputedStyle(p).color), 'rgb(0, 0, 0)');
