@@ -328,7 +328,7 @@ def _shell(*, body: str, headings: tuple[tuple[int, str, str], ...], page: Page,
         '<header class="site-header"><div class="topbar">'
         f'<a class="brand" href="{home_route}">{brand_identity}<span>{html.escape(config.name)}</span> <em>docs</em></a>'
         '<div class="search-control">'
-        '<input id="search" type="search" placeholder="Search docs, commands, and versions"'
+        '<input id="search" type="search" placeholder="Search docs"'
         ' aria-label="Search documentation, commands, and versions" aria-controls="search-results"'
         ' aria-describedby="search-help" aria-expanded="false" autocomplete="off"'
         f' data-search-index="{search_index_route}">'

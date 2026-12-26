@@ -24,8 +24,6 @@
   },
   "homepage": {
     "capabilities": [
-      {"title": "Existing-project friendly", "description": "Start with the README and docs you already have."},
-      {"title": "Polished with little setup", "description": "Build a searchable documentation site from Markdown."},
       {"title": "Versioned documentation", "description": "Keep released guides available side by side."},
       {"title": "Offline/local assets", "description": "Built sites work without a CDN."}
     ],

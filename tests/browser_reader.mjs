@@ -142,6 +142,8 @@ async function checkSearch(browser, baseUrl, assertClean) {
     assert.equal(await search.getAttribute('aria-expanded'), 'false');
     await page.keyboard.press('/');
     assert.equal(await search.evaluate(element => document.activeElement === element), true, 'Slash focuses search');
+    await search.fill('no-such-docsprout-page');
+    await results.getByText(/Try a shorter search/).waitFor();
     await search.focus();
     for (const [query, target] of [
       ['reading width', 'configuration.html#reading-width'],
@@ -421,6 +423,23 @@ async function checkAccessibilityAndLayouts(browser, browserName, baseUrl, brows
       }
     }
     await page.setViewportSize({width: 320, height: 760});
+    await page.goto(baseUrl);
+    assert.equal(await page.locator('#search').getAttribute('placeholder'), 'Search docs');
+    const existing = page.locator('.hero a[href="existing-repository.html"]');
+    assert.ok((await existing.boundingBox()).y < 760, 'Existing projects are in the first viewport');
+    await page.goto(new URL('beginners-guide.html', baseUrl).href);
+    const shell = page.locator('main pre.language-bash').first();
+    assert.ok((await shell.locator('.copy-code').boundingBox()).height >= 44, 'Phone copy target is at least 44px tall');
+    assert.equal(await shell.evaluate(block => block.scrollWidth <= block.clientWidth), true,
+      'Installation commands wrap without horizontal scrolling');
+    assert.equal(await shell.locator('.code-dots').count(), 0);
+    const source = await shell.locator('code').textContent();
+    assert.match(source, /\.zip"\ndocsprout init\ndocsprout serve$/);
+    await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', {
+      value: {writeText: async text => { window.copiedCode = text; }},
+    }));
+    await shell.locator('.copy-code').click();
+    assert.equal(await page.evaluate(() => window.copiedCode), source, 'Soft wrapping preserves clipboard text');
     await page.goto(new URL('markdown-showcase.html', baseUrl).href);
     const code = page.getByRole('region', {name: 'Scrollable code'}).first();
     await code.focus();

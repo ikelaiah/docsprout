@@ -1,12 +1,11 @@
 # DocSprout
 
-Turn a README and Markdown files into a searchable website. Preview it
-locally, publish to GitHub Pages or send someone an offline ZIP.
+Turn Markdown into a searchable website. Already have a README?
+[Use an existing project](existing-repository.md).
 
 ## Start a site
 
 [Make your first site](beginners-guide.md) in three commands.
-Already have a README and guides? [Keep your existing files](existing-repository.md).
 
 ## Change your site
 
@@ -16,6 +15,6 @@ Already have a README and guides? [Keep your existing files](existing-repository
 
 ## Share your site
 
-[Review the audit dashboard](audit.md#open-the-dashboard), [publish to GitHub Pages](github-pages.md)
+[Review the audit dashboard](audit.md#open-the-dashboard), [publish to GitHub Pages](github-pages.md),
 [export a ZIP](building.md#ship-a-zip) or [print a manual](building.md#print-a-complete-manual).
 For help, look up a [command](reference/commands.md) or an [error message](troubleshooting.md).
