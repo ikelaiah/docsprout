@@ -255,8 +255,8 @@ class ThemedCodeTests(unittest.TestCase):
                 with self.subTest(selector=selector, kind=kind):
                     self.assertGreaterEqual(contrast_ratio(parse_hex(colour), code_bg), AA_TEXT)
 
-    def test_window_dots_are_classic_only(self) -> None:
-        self.assertIn('html:not([data-visual-theme="classic"]) .code-dots{display:none}', SITE_CSS)
+    def test_code_bars_omit_window_dots(self) -> None:
+        self.assertNotIn(".code-dots", SITE_CSS)
 
     def test_reading_measure_is_set_in_characters(self) -> None:
         for snippet in (

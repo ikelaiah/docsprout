@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+## 1.21.1
+
+### Fixed
+
+- Long shell commands wrap without changing the text copied by Copy code.
+- Search fits narrow screens and suggests how to recover when no pages match.
+- Navigation labels are easier to read. Code blocks show the language and copy action without decorative window controls.
+- The DocSprout homepage links directly to the existing-project guide before the feature cards.
+
 ## 1.21.0
 
 ### Changed

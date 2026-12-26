@@ -1,6 +1,6 @@
-# Qualification evidence for DocSprout v1.21.0
+# Qualification evidence for DocSprout v1.21.1
 
-JSON and Markdown layouts now share page path checks. The Markdown parser tracks listed pages once, and sections and groups share validation rules. Existing layouts, configuration keys and output paths stay the same.
+This patch improves shell command readability, search feedback, navigation labels and the DocSprout homepage. Existing configuration and output paths stay the same.
 
 Evidence levels: **automated** rows run in CI with their test tooling installed;
 **manual** rows are explicit review steps; **unavailable** rows are not claimed
@@ -320,7 +320,7 @@ site configuration; no schema, route or token value changes:
   contrast from the shipped stylesheet against every style's surfaces in
   Light, Dark and System modes, so a colour change that fails AA fails CI.
 - Tests prove E-ink maps every accent token to ink, its four callout types
-  differ by shape alone, window dots are Classic-only, and the reading measure
+  differ by shape alone, code bars omit decorative dots, and the reading measure
   is set in characters.
 - Browser measurements (recorded in the release PR) show no visible colour in
   E-ink and 58–73 characters per prose line across styles and widths.

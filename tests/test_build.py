@@ -274,7 +274,7 @@ class BuildSiteTests(unittest.TestCase):
             self.assertIn('<link rel="icon" href="data:image/svg+xml,', home)
             self.assertIn("System", home)
             self.assertIn("search-index.json", home)
-            self.assertIn('placeholder="Search docs, commands, and versions"', home)
+            self.assertIn('placeholder="Search docs"', home)
             self.assertIn('class="brand-mark"', home)
             self.assertIn('class="capability-strip"', home)
             self.assertIn('data-card-count="4"', home)
