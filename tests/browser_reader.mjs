@@ -422,13 +422,40 @@ async function checkAccessibilityAndLayouts(browser, browserName, baseUrl, brows
         assert.equal(await mobileNavigation.evaluate(details => details.open), false, `${browserName}/${width}: keyboard closes navigation`);
       }
     }
-    await page.setViewportSize({width: 320, height: 760});
+    await page.setViewportSize({width: 1366, height: 820});
     await page.goto(baseUrl);
+    await page.locator('#visual-theme').selectOption('glassmorphic');
+    const sidebar = page.locator('.sidebar');
+    assert(await sidebar.evaluate(nav => nav.scrollHeight <= nav.clientHeight),
+      'Glassmorphic navigation fits the desktop sidebar');
+    for (const panel of [sidebar, page.locator('.toc')]) {
+      assert.equal(await panel.evaluate(element => getComputedStyle(element).boxShadow), 'none',
+        'Glassmorphic navigation panels have no drop shadow');
+    }
+    await page.locator('#visual-theme').selectOption('classic');
+    const feature = page.locator('.capability-strip li').first();
+    assert(await feature.evaluate(item =>
+      item.querySelector('.card-icon').getBoundingClientRect().right <= item.querySelector('strong').getBoundingClientRect().left),
+      'Classic places the icon beside the feature title');
+    await page.setViewportSize({width: 320, height: 760});
     assert.equal(await page.locator('#search').getAttribute('placeholder'), 'Search docs');
     const existing = page.locator('.hero a[href="existing-repository.html"]');
     assert.ok((await existing.boundingBox()).y < 760, 'Existing projects are in the first viewport');
     await page.goto(new URL('beginners-guide.html', baseUrl).href);
     const shell = page.locator('main pre.language-bash').first();
+    const outline = page.locator('main .inline-toc');
+    const outlineHeight = (await outline.boundingBox()).height;
+    assert(outlineHeight >= 44 && outlineHeight <= 56, 'Collapsed outline is compact and easy to tap');
+    const classicWidth = (await shell.boundingBox()).width;
+    await page.locator('#visual-theme').selectOption('paper', {force: true});
+    assert.equal((await shell.boundingBox()).width, classicWidth, 'Paper keeps the full phone code width');
+    await page.locator('#visual-theme').selectOption('e-ink', {force: true});
+    for (const [mode, colour] of [['light', 'rgb(245, 245, 243)'], ['dark', 'rgb(5, 5, 5)']]) {
+      await page.locator('#theme-select').selectOption(mode, {force: true});
+      assert.equal(await shell.evaluate(block => getComputedStyle(block).backgroundColor), colour,
+        `E-ink code background in ${mode} mode`);
+    }
+    await page.locator('#visual-theme').selectOption('glassmorphic', {force: true});
     assert.ok((await shell.locator('.copy-code').boundingBox()).height >= 44, 'Phone copy target is at least 44px tall');
     assert.equal(await shell.evaluate(block => block.scrollWidth <= block.clientWidth), true,
       'Installation commands wrap without horizontal scrolling');
