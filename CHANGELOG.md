@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+## 1.21.2
+
+### Fixed
+
+- On smaller screens, the page outline takes less space and the first example appears sooner.
+- Classic uses a compact layout for two homepage features. Paper gives text and code more room on phones.
+- E-ink uses pale, ruled code blocks in light mode and keeps dark code blocks in dark mode.
+- Glassmorphic reduces sidebar spacing and removes shadows from both navigation panels so readers can see more links.
+
 ## 1.21.1
 
 ### Fixed

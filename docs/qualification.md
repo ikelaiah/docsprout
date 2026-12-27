@@ -1,6 +1,6 @@
-# Qualification evidence for DocSprout v1.21.1
+# Qualification evidence for DocSprout v1.21.2
 
-This patch improves shell command readability, search feedback, navigation labels and the DocSprout homepage. Existing configuration and output paths stay the same.
+This patch updates the mobile outline, Classic homepage features, Paper phone layout, E-ink code colours and Glassmorphic navigation. Existing configuration and output paths stay the same.
 
 Evidence levels: **automated** rows run in CI with their test tooling installed;
 **manual** rows are explicit review steps; **unavailable** rows are not claimed

@@ -46,7 +46,7 @@ section, edit just the settings you want to change.
 ```
 
 Save the file and [preview your site](building.md#preview-while-you-write).
-The [single-version example](https://github.com/ikelaiah/docsprout/tree/v1.21.1/examples/single-version)
+The [single-version example](https://github.com/ikelaiah/docsprout/tree/v1.21.2/examples/single-version)
 also uses Paper. To add a logo or banner, follow the
 [customisation guide](configuration.md#changing-colours-logo-and-presentation).
 
@@ -66,7 +66,8 @@ stay underlined, so readers can recognise them by more than colour.
 
 ## E-ink and Glassmorphic in practice
 
-**E-ink** uses a single ink colour for links, controls, focus rings and
+**E-ink** shows code on a pale background in light mode and a near-black
+background in dark mode. It uses a single ink colour for links, controls, focus rings and
 syntax, even if you set an accent. It distinguishes callouts by their
 borders. Tips have a dashed line, important notes have a double line and
 warnings have a frame.
@@ -106,7 +107,7 @@ hexadecimal values:
 Test custom colours in both Light and Dark mode. Links, selected navigation and
 keyboard focus must remain easy to see. A preset is safer when you are unsure.
 The maintained
-[minimal example](https://github.com/ikelaiah/docsprout/tree/v1.21.1/examples/minimal)
+[minimal example](https://github.com/ikelaiah/docsprout/tree/v1.21.2/examples/minimal)
 uses the exact teal values shown above; its built links, selected navigation
 and focus state use that accent.
 

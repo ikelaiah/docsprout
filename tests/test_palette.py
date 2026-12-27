@@ -214,6 +214,18 @@ class ReadingContrastTests(unittest.TestCase):
 class InkOnlyEinkTests(unittest.TestCase):
     """E-ink renders in ink colours regardless of the configured accent."""
 
+    def test_eink_code_follows_the_reading_mode(self) -> None:
+        for selector in THEME_BLOCKS["e-ink"] + ('html[data-visual-theme="e-ink"]:not([data-theme])',):
+            with self.subTest(selector=selector):
+                background = parse_hex(_token(selector, "--dk-code-bg"))
+                ink = parse_hex(_token(selector, "--dk-code-text"))
+                self.assertGreaterEqual(contrast_ratio(ink, background), AA_TEXT)
+                if "dark" in selector or ":not(" in selector:
+                    self.assertEqual(background, parse_hex("#050505"))
+                    self.assertEqual(ink, parse_hex("#d6d6d6"))
+                else:
+                    self.assertLess(contrast_ratio(background, parse_hex("#ffffff")), 1.2)
+
     def test_eink_maps_every_accent_token_to_ink(self) -> None:
         self.assertIn(
             'html[data-visual-theme="e-ink"] body{--dk-accent:var(--dk-text);--dk-accent-secondary:var(--dk-muted);'
