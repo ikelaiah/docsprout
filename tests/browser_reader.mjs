@@ -1,7 +1,7 @@
 // End-to-end reader checks. Run with `npm run test:browser` after installing
 // Playwright's Chromium, Firefox and WebKit browsers (see CONTRIBUTING.md).
 import assert from 'node:assert/strict';
-import {spawn, spawnSync} from 'node:child_process';
+import {execFileSync, spawn, spawnSync} from 'node:child_process';
 import {once} from 'node:events';
 import {createReadStream} from 'node:fs';
 import {mkdir, mkdtemp, readFile, realpath, rm, stat, writeFile} from 'node:fs/promises';
@@ -46,11 +46,13 @@ async function buildSite() {
   if (result.status !== 0) throw new Error(`Site build exited with ${result.status}:\n${output}`);
   if (result.stdout) process.stdout.write(result.stdout);
   // Exercise release switching without requiring Git history in browser CI.
-  const source = await readFile(path.join(siteDirectory, 'configuration.html'), 'utf8');
-  const picker = '<select id="version-select" data-route="configuration.html">' +
-    '<option selected value="index.html">Current</option>' +
-    '<option value="older/index.html">Older</option></select>';
-  await writeFile(path.join(siteDirectory, 'switch.html'), source.replace('<body>', '<body>' + picker));
+  execFileSync(process.env.PYTHON || 'python', ['-c', `
+import sys
+from pathlib import Path
+from docsprout.build import build_site
+build_site(root=Path.cwd(), output=Path(sys.argv[1]), release="1.0.0",
+           versions=(("1.0.0", "1.0.0/index.html"), ("older", "older/index.html")))
+`, path.join(siteDirectory, '1.0.0')], {cwd: repository, env: pythonEnvironment(), timeout: 120_000});
   const old = path.join(siteDirectory, 'older');
   await mkdir(path.join(old, 'assets'), {recursive:true});
   await writeFile(path.join(old, 'assets/routes.js'), 'document.currentScript.routes={"configuration.html":["reading-width"]};');
@@ -188,14 +190,27 @@ async function checkSearch(browser, baseUrl, assertClean) {
     await page.waitForLoadState('load');
     assert.equal(page.url(), new URL('architecture.html', baseUrl).href, 'Nested result remains in the prefixed site');
 
+    const versionPage = new URL('1.0.0/configuration.html', baseUrl);
+    await page.goto(versionPage.href);
+    const versionLabel = page.locator('.mobile-version');
+    assert.equal(await versionLabel.isVisible(), false);
+    await page.setViewportSize({width: 320, height: 740});
+    assert.equal(await versionLabel.textContent(), 'Version 1.0.0');
+    assert(await versionLabel.isVisible());
+    await page.evaluate(() => window.scrollTo({top: 500, behavior: 'instant'}));
+    await page.waitForSelector('.site-header.is-compact');
+    assert(await versionLabel.isVisible());
+    assert.equal(await page.locator('.search-control kbd').isVisible(), false);
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 320);
+    await page.setViewportSize({width: 1366, height: 820});
     for (const [route, heading, expected] of [
       ['configuration.html', 'reading-width', 'configuration.html#reading-width'],
       ['configuration.html', 'footer-links', 'configuration.html?missing=section'],
       ['removed.html', 'reading-width', 'index.html?missing=page'],
     ]) {
-      await page.goto(new URL('switch.html#'+heading, baseUrl).href);
+      await page.goto(versionPage.href + '#' + heading);
       await page.locator('#version-select').evaluate((select, value) => { select.dataset.route=value; }, route);
-      await page.selectOption('#version-select', 'older/index.html');
+      await page.selectOption('#version-select', '../older/index.html');
       await page.waitForURL(new URL('older/'+expected, baseUrl).href);
     }
     await page.waitForLoadState('networkidle');
@@ -432,17 +447,21 @@ async function checkAccessibilityAndLayouts(browser, browserName, baseUrl, brows
       assert.equal(await panel.evaluate(element => getComputedStyle(element).boxShadow), 'none',
         'Glassmorphic navigation panels have no drop shadow');
     }
-    await page.locator('#visual-theme').selectOption('classic');
     const feature = page.locator('.capability-strip li').first();
-    assert(await feature.evaluate(item =>
-      item.querySelector('.card-icon').getBoundingClientRect().right <= item.querySelector('strong').getBoundingClientRect().left),
-      'Classic places the icon beside the feature title');
+    for (const theme of ['paper', 'e-ink', 'glassmorphic', 'classic']) {
+      await page.locator('#visual-theme').selectOption(theme);
+      assert(await feature.evaluate(item =>
+        item.querySelector('.card-icon').getBoundingClientRect().right <= item.querySelector('strong').getBoundingClientRect().left),
+        `${theme} places the icon beside the feature title`);
+    }
     await page.setViewportSize({width: 320, height: 760});
     assert.equal(await page.locator('#search').getAttribute('placeholder'), 'Search docs');
     const existing = page.locator('.hero a[href="existing-repository.html"]');
     assert.ok((await existing.boundingBox()).y < 760, 'Existing projects are in the first viewport');
     await page.goto(new URL('beginners-guide.html', baseUrl).href);
     const shell = page.locator('main pre.language-bash').first();
+    assert.equal(await page.getByRole('link', {name: 'check the preview address and port'}).getAttribute('href'),
+      'troubleshooting.html#local-preview');
     const outline = page.locator('main .inline-toc');
     const outlineHeight = (await outline.boundingBox()).height;
     assert(outlineHeight >= 44 && outlineHeight <= 56, 'Collapsed outline is compact and easy to tap');

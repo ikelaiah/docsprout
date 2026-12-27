@@ -219,6 +219,10 @@ publication is always built from committed tags.
 
 ## Local preview
 
+Keep `docsprout serve` running and open the address printed in the terminal.
+If you changed the port, use that number in the URL. For example, after
+`docsprout serve --port 8080`, open [http://127.0.0.1:8080/](http://127.0.0.1:8080/).
+
 ### `serve: port must be between 1 and 65535`
 
 Choose a valid port, for example `docsprout serve --port 8080`.
