@@ -1,6 +1,6 @@
-# Qualification evidence for DocSprout v1.21.2
+# Qualification evidence for DocSprout v1.21.3
 
-This patch updates the mobile outline, Classic homepage features, Paper phone layout, E-ink code colours and Glassmorphic navigation. Existing configuration and output paths stay the same.
+This patch keeps the current version visible on phones, aligns two-feature homepages across themes and links preview troubleshooting from the quick start. Existing configuration and output paths stay the same.
 
 Evidence levels: **automated** rows run in CI with their test tooling installed;
 **manual** rows are explicit review steps; **unavailable** rows are not claimed

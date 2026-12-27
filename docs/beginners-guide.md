@@ -6,12 +6,13 @@ internet access for installation.
 ## Start the preview
 
 ```bash
-python -m pip install "https://github.com/ikelaiah/docsprout/archive/refs/tags/v1.21.2.zip"
+python -m pip install "https://github.com/ikelaiah/docsprout/archive/refs/tags/v1.21.3.zip"
 docsprout init
 docsprout serve
 ```
 
 Open [your site](http://127.0.0.1:8000/). Keep the terminal open.
+If the page won’t load, [check the preview address and port](troubleshooting.md#local-preview).
 
 `init` uses your README and existing Markdown under `docs/`. If you have
 neither, it creates `docs/index.md`. Open the home page in your editor,

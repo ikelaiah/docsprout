@@ -93,13 +93,17 @@ class VersionedBuildTests(unittest.TestCase):
         self.assertTrue((old_site / "index.html").exists())
         self.assertFalse((old_site / "new.html").exists())
         new_site = root / "site/2.0.0"
-        self.assertIn('data-route="new.html"', (new_site / "new.html").read_text(encoding="utf-8"))
+        new_page = (new_site / "new.html").read_text(encoding="utf-8")
+        self.assertIn('data-route="new.html"', new_page)
+        self.assertIn('<span class="visually-hidden">Version </span>2.0.0</span>', new_page)
         self.assertEqual(["index.html"], list(json.loads((old_site / "assets/routes.js").read_text(encoding="utf-8").split("=", 1)[1].strip(";\n"))))
 
-        self.assertNotIn("New content", (old_site / "index.html").read_text(encoding="utf-8"))
-        self.assertIn("Version one", (old_site / "index.html").read_text(encoding="utf-8"))
-        self.assertIn('value="../2.0.0/index.html"', (old_site / "index.html").read_text(encoding="utf-8"))
-        self.assertIn('id="version-select"', (old_site / "index.html").read_text(encoding="utf-8"))
+        old_page = (old_site / "index.html").read_text(encoding="utf-8")
+        self.assertNotIn("New content", old_page)
+        self.assertIn("Version one", old_page)
+        self.assertIn('value="../2.0.0/index.html"', old_page)
+        self.assertIn('id="version-select"', old_page)
+        self.assertIn('<span class="visually-hidden">Version </span>1.0.0</span>', old_page)
 
     def test_build_all_preserves_the_previous_site_when_a_later_release_fails(self) -> None:
         root = self._repository()

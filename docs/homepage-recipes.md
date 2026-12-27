@@ -18,7 +18,7 @@ which is a top-level setting, are `homepage` values.
 ## See it in DocSprout
 
 DocSprout uses the same configuration on this site. Its
-[`docs/docsprout.json`](https://github.com/ikelaiah/docsprout/blob/v1.21.2/docs/docsprout.json)
+[`docs/docsprout.json`](https://github.com/ikelaiah/docsprout/blob/v1.21.3/docs/docsprout.json)
 uses these exact values for its home-page banner and capability cards:
 
 ```json
@@ -57,9 +57,9 @@ Open the generated [DocSprout home page](index.md) to see the banner and cards;
 [Configuration](configuration.md#add-a-home-page-banner) covers the banner's
 placement and asset rules.
 
-Two to four cards share two roomy columns on desktop and tablet home pages,
-then stack in one column on a phone. This is part of the default visual system,
-so card configuration remains content-only.
+All four themes show two features in a compact layout with icons beside
+the titles. Three or four features use larger cards with icons above the
+titles. Both layouts use two columns on desktop and tablet and stack on phones.
 
 ## The automatic hero
 

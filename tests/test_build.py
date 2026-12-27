@@ -286,6 +286,7 @@ class BuildSiteTests(unittest.TestCase):
             self.assertIn('id="header-controls"', home)
             # One release: no Version menu. The Display button follows search so tab order matches the phone layout.
             self.assertNotIn('id="version-select"', home)
+            self.assertNotIn('class="mobile-version"', home)
             self.assertLess(home.index('class="search-control"'), home.index('class="display-toggle"'))
             self.assertLess(home.index('class="display-toggle"'), home.index('id="header-controls"'))
             self.assertIn('aria-current="page"', home)

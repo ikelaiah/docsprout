@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## 1.21.3
+
+### Fixed
+
+- On phones, sites with multiple releases keep the current version visible while you read. Open Display to switch versions.
+- All four themes now use the compact homepage layout for two features. Larger groups keep their card layout.
+- The quick start links directly to help with local preview addresses and port conflicts.
+
 ## 1.21.2
 
 ### Fixed

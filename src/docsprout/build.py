@@ -300,6 +300,12 @@ def _shell(*, body: str, headings: tuple[tuple[int, str, str], ...], page: Page,
     theme_bootstrap = theme_bootstrap.replace("STYLE", stored_style)
     custom_css_link = f'<link rel="stylesheet" href="{html.escape(_relative(current_route, "assets/custom.css"), quote=True)}">' if custom_css else ""
     home_route = html.escape(_relative(current_route, "index.html"), quote=True)
+    brand = f'<a class="brand" href="{home_route}">{brand_identity}<span>{html.escape(config.name)}</span> <em>docs</em></a>'
+    if version_control:
+        brand = (
+            f'<div class="brand-row">{brand}<span class="mobile-version">'
+            f'<span class="visually-hidden">Version </span>{html.escape(release)}</span></div>'
+        )
     search_index_route = html.escape(_relative(current_route, "search-index.json"), quote=True)
     site_css_route = html.escape(f"{_relative(current_route, 'assets/site.css')}?v={SITE_CSS_HASH}", quote=True)
     katex_css_route = html.escape(_relative(current_route, "assets/katex/katex.min.css"), quote=True)
@@ -326,7 +332,7 @@ def _shell(*, body: str, headings: tuple[tuple[int, str, str], ...], page: Page,
         '<a class="skip-link" href="#content" tabindex="0">Skip to content</a>'
         '<div class="reading-progress" aria-hidden="true"><span></span></div>'
         '<header class="site-header"><div class="topbar">'
-        f'<a class="brand" href="{home_route}">{brand_identity}<span>{html.escape(config.name)}</span> <em>docs</em></a>'
+        f'{brand}'
         '<div class="search-control">'
         '<input id="search" type="search" placeholder="Search docs"'
         ' aria-label="Search documentation, commands, and versions" aria-controls="search-results"'
