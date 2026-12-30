@@ -318,19 +318,14 @@ class BuildSiteTests(unittest.TestCase):
             self.assertIn("event.key==='Home'", site_js)
             self.assertIn("event.key==='End'", site_js)
             site_css = (root / "site" / "assets" / "site.css").read_text(encoding="utf-8")
-            system_classic_dark_rule = (
-                '@media(prefers-color-scheme:dark){html[data-visual-theme="classic"]'
-                ':not([data-theme]){color-scheme:dark;--dk-bg:#111827;--dk-surface:#1f2937;'
-                '--dk-text:#f3f4f6;--dk-muted:#b8c2d3;--dk-border:#3b4659;--dk-code-bg:#030712;'
-                '--dk-raised:#172033;--dk-focus-ring:#67e8f9;'
-                '--dk-interactive:color-mix(in srgb,var(--dk-accent) 45%,#fff);'
-                '--dk-shadow:0 .75rem 2rem color-mix(in srgb,#000 55%,transparent),'
-                '0 1px 0 color-mix(in srgb,#fff 6%,transparent)}}'
-            )
-            self.assertIn(
-                system_classic_dark_rule,
-                site_css,
-            )
+            system_dark = site_css.split(
+                '@media(prefers-color-scheme:dark){html[data-visual-theme="classic"]:not([data-theme]){', 1
+            )[1].split("}", 1)[0]
+            explicit_dark = site_css.split('html[data-theme="dark"]{', 1)[1].split("}", 1)[0]
+            self.assertIn("color-scheme:dark", system_dark)
+            self.assertIn("--dk-bg:#0f1117", system_dark)
+            for declaration in explicit_dark.split(";"):
+                self.assertIn(declaration, system_dark.split(";"))
             self.assertIn('--dk-content-width:46rem', site_css)
             self.assertIn('--dk-interactive:color-mix(in srgb,var(--dk-accent) 78%,#000)', site_css)
             self.assertIn('--dk-interactive:color-mix(in srgb,var(--dk-accent) 45%,#fff)', site_css)

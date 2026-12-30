@@ -256,6 +256,18 @@ def _syntax(selector: str) -> dict[str, str]:
 class ThemedCodeTests(unittest.TestCase):
     """Code blocks belong to their theme and stay readable."""
 
+    def test_classic_syntax_meets_text_contrast_on_its_code_surface(self) -> None:
+        light = 'html[data-visual-theme="classic"]'
+        dark = light + '[data-theme="dark"]'
+        system = light + ':not([data-theme])'
+        self.assertEqual(_syntax(dark), _syntax(system))
+        for selector, surface in ((light, ":root"), (dark, 'html[data-theme="dark"]'), (system, system)):
+            code_bg = parse_hex(_token(surface, "--dk-code-bg"))
+            colours = {"text": _token(selector, "--dk-code-text"), **_syntax(selector)}
+            for kind, colour in colours.items():
+                with self.subTest(selector=selector, kind=kind):
+                    self.assertGreaterEqual(contrast_ratio(parse_hex(colour), code_bg), AA_TEXT)
+
     def test_paper_syntax_meets_text_contrast_on_its_code_surface(self) -> None:
         light_selector = 'html[data-visual-theme="paper"]'
         dark_selector = 'html[data-visual-theme="paper"][data-theme="dark"]'

@@ -454,6 +454,13 @@ async function checkAccessibilityAndLayouts(browser, browserName, baseUrl, brows
         item.querySelector('.card-icon').getBoundingClientRect().right <= item.querySelector('strong').getBoundingClientRect().left),
         `${theme} places the icon beside the feature title`);
     }
+    assert(await page.locator('.hero').evaluate(hero => {
+      const style = getComputedStyle(hero);
+      return style.borderTop === style.borderBottom && !style.boxShadow.includes('inset');
+    }), 'Classic uses an even hero outline without an accent stripe');
+    await page.setViewportSize({width: 820, height: 1024});
+    assert(await page.locator('.brand > span').evaluate(label => label.scrollWidth <= label.clientWidth),
+      'Classic leaves room for the project name beside search on tablets');
     await page.setViewportSize({width: 320, height: 760});
     assert.equal(await page.locator('#search').getAttribute('placeholder'), 'Search docs');
     const existing = page.locator('.hero a[href="existing-repository.html"]');
@@ -466,6 +473,10 @@ async function checkAccessibilityAndLayouts(browser, browserName, baseUrl, brows
     const outlineHeight = (await outline.boundingBox()).height;
     assert(outlineHeight >= 44 && outlineHeight <= 56, 'Collapsed outline is compact and easy to tap');
     const classicWidth = (await shell.boundingBox()).width;
+    for (const [mode, colour] of [['light', 'rgb(245, 247, 250)'], ['dark', 'rgb(16, 19, 27)']]) {
+      await page.locator('#theme-select').selectOption(mode, {force: true});
+      assert.equal(await shell.evaluate(element => getComputedStyle(element).backgroundColor), colour);
+    }
     await page.locator('#visual-theme').selectOption('paper', {force: true});
     assert.equal((await shell.boundingBox()).width, classicWidth, 'Paper keeps the full phone code width');
     await page.locator('#visual-theme').selectOption('e-ink', {force: true});
