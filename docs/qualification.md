@@ -1,6 +1,6 @@
-# Qualification evidence for DocSprout v1.21.3
+# Qualification evidence for DocSprout v1.22.0
 
-This patch keeps the current version visible on phones, aligns two-feature homepages across themes and links preview troubleshooting from the quick start. Existing configuration and output paths stay the same.
+Classic 2.0 updates the default light and dark styles. Check the hero outline, active navigation, code contrast and mobile controls in both modes. Existing configuration and output paths stay the same.
 
 Evidence levels: **automated** rows run in CI with their test tooling installed;
 **manual** rows are explicit review steps; **unavailable** rows are not claimed

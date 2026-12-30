@@ -6,9 +6,9 @@ previews. On a phone, open **Display** first. Select any preview to see
 it at full size.
 
 - **Classic** `classic`
-  *In tutorials, accent lines mark each step and dark panels set code apart.*
-  [![Classic in light mode with a teal heading rule and a dark code panel](assets/theme-previews/classic-light.png)](assets/theme-previews/classic-light.png)
-  [![Classic in dark mode with a teal heading rule and coloured syntax](assets/theme-previews/classic-dark.png)](assets/theme-previews/classic-dark.png)
+  *Classic 2.0 highlights the current page and matches code panels to your colour mode.*
+  [![Classic in light mode with a pale code panel and a tip](assets/theme-previews/classic-light.png)](assets/theme-previews/classic-light.png)
+  [![Classic in dark mode with a charcoal code panel and coloured syntax](assets/theme-previews/classic-dark.png)](assets/theme-previews/classic-dark.png)
 - **Paper** `paper`
   *Serif type and warm colours give long guides the feel of a printed book.*
   [![Paper in light mode with serif text and a cream code panel](assets/theme-previews/paper-light.png)](assets/theme-previews/paper-light.png)
@@ -46,14 +46,19 @@ section, edit just the settings you want to change.
 ```
 
 Save the file and [preview your site](building.md#preview-while-you-write).
-The [single-version example](https://github.com/ikelaiah/docsprout/tree/v1.21.3/examples/single-version)
+The [single-version example](https://github.com/ikelaiah/docsprout/tree/v1.22.0/examples/single-version)
 also uses Paper. To add a logo or banner, follow the
 [customisation guide](configuration.md#changing-colours-logo-and-presentation).
 
 ## Two choices that do different jobs
 
 **Style** sets the typography, code blocks, tables and other page details.
-Classic is the default. To let readers switch styles, add
+Classic is the default. Rebuild with v1.22.0 to use Classic 2.0. Your
+`classic` setting and brand colours carry over. The homepage hero now has
+an even outline on all sides. If you customise syntax colours in CSS,
+check them against both the light and dark code panels.
+
+To let readers switch styles, add
 `"style_picker": true` inside `theme`. Your chosen style is their starting
 point.
 
@@ -107,7 +112,7 @@ hexadecimal values:
 Test custom colours in both Light and Dark mode. Links, selected navigation and
 keyboard focus must remain easy to see. A preset is safer when you are unsure.
 The maintained
-[minimal example](https://github.com/ikelaiah/docsprout/tree/v1.21.3/examples/minimal)
+[minimal example](https://github.com/ikelaiah/docsprout/tree/v1.22.0/examples/minimal)
 uses the exact teal values shown above; its built links, selected navigation
 and focus state use that accent.
 

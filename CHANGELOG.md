@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## 1.22.0
+
+### Changed
+
+- Classic 2.0 refreshes the default theme in light and dark modes. The homepage hero has an even outline, and the sidebar highlights the current page.
+- Code panels now follow the reader’s colour mode. Tables, callouts, search and mobile navigation have clearer spacing and labels.
+- Existing sites keep their configured accents and the `classic` style name. Rebuild to use the new design. If you override Classic in custom CSS, review your hero and code colours in both modes.
+
 ## 1.21.3
 
 ### Fixed

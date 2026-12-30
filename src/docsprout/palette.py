@@ -23,7 +23,7 @@ RGB = tuple[int, int, int]
 # these tuples and SITE_CSS in sync, so a stylesheet change cannot silently
 # invalidate the contrast proof.
 CLASSIC_LIGHT = ("#ffffff", "#f8fafc", "#ffffff")
-CLASSIC_DARK = ("#111827", "#1f2937", "#172033")
+CLASSIC_DARK = ("#0f1117", "#171b25", "#1e2430")
 PAPER_LIGHT = ("#fdfbf7", "#f4eee3", "#fffefb")
 PAPER_DARK = ("#1c1a17", "#29251f", "#24211c")
 EINK_LIGHT = ("#ffffff", "#f2f2ee", "#ffffff")
