@@ -458,6 +458,9 @@ async function checkAccessibilityAndLayouts(browser, browserName, baseUrl, brows
       const style = getComputedStyle(hero);
       return style.borderTop === style.borderBottom && !style.boxShadow.includes('inset');
     }), 'Classic uses an even hero outline without an accent stripe');
+    await page.setViewportSize({width: 820, height: 1024});
+    assert(await page.locator('.brand > span').evaluate(label => label.scrollWidth <= label.clientWidth),
+      'Classic leaves room for the project name beside search on tablets');
     await page.setViewportSize({width: 320, height: 760});
     assert.equal(await page.locator('#search').getAttribute('placeholder'), 'Search docs');
     const existing = page.locator('.hero a[href="existing-repository.html"]');

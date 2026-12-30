@@ -429,10 +429,10 @@ summary{cursor:pointer}
       inset:0 -1rem 0 calc(-1 * clamp(1rem,3vw,2rem)); background:var(--dk-surface);
       border-right:var(--classic-hairline);
     }
-    html[data-visual-theme="classic"] .topbar { grid-template-columns:minmax(0,1fr) minmax(12rem,28rem) max-content }
+    html[data-visual-theme="classic"] .topbar { grid-template-columns:minmax(0,1fr) minmax(12rem,1fr) max-content }
     html[data-visual-theme="classic"] .brand { min-width:0; font-size:1.05rem; gap:.6rem }
     html[data-visual-theme="classic"] .brand>span { overflow:hidden; text-overflow:ellipsis }
-    html[data-visual-theme="classic"] .search-control { grid-row:1 / span 2; align-self:center }
+    html[data-visual-theme="classic"] .search-control { grid-row:1 / span 2; place-self:center end; width:100%; max-width:28rem }
   }
   html[data-visual-theme="classic"] .reading-progress { background:transparent; height:2px }
   html[data-visual-theme="classic"] .search-control::before,
@@ -444,7 +444,7 @@ summary{cursor:pointer}
     border:1.7px solid; border-radius:50%;
   }
   html[data-visual-theme="classic"] .search-control::after {
-    left:1.6rem; top:calc(50% + .28rem); width:.47rem; height:2px;
+    left:1.47rem; top:calc(50% + .26rem); width:.44rem; height:2px;
     background:currentColor; transform:rotate(45deg); border-radius:2px;
   }
   html[data-visual-theme="classic"] .topbar .search-control input { padding-left:2.55rem }
